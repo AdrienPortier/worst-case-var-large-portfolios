@@ -5,7 +5,6 @@
 \usepackage[english]{babel}
 \usepackage{lmodern,microtype}
 \usepackage{amsmath,amssymb,amsthm}
-\usepackage{booktabs,array}
 \usepackage[margin=2.5cm]{geometry}
 \usepackage{xcolor,framed}
 \usepackage{tikz}
@@ -34,14 +33,16 @@
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
 \theoremstyle{definition}
-\newtheorem{example}[theorem]{Example}
+\newtheorem{definition}{Definition}[section]
+\newtheorem{example}{Example}[section]
 \theoremstyle{remark}
-\newtheorem{remark}[theorem]{Remark}
+\newtheorem{remark}{Remark}[section]
 \numberwithin{equation}{section}
 
 % Intervals: [a,b] closed, ]a,b[ open.
 \newcommand{\oointerval}[2]{\mathopen{]}#1,#2\mathclose{[}}
 \newcommand{\cointerval}[2]{\mathopen{[}#1,#2\mathclose{[}}
+\newcommand{\ocinterval}[2]{\mathopen{]}#1,#2\mathclose{]}}
 \newcommand{\PP}{\mathrm{P}}
 \newcommand{\EE}{\mathrm{E}}
 \newcommand{\R}{\mathbb{R}}
@@ -59,7 +60,6 @@
 \newcommand{\ind}[1]{\mathbf 1_{#1}}
 \newcommand{\VaR}{\operatorname{VaR}}
 \newcommand{\ES}{\operatorname{ES}}
-\newcommand{\ocinterval}[2]{\mathopen{]}#1,#2\mathclose{]}}
 
 \title{Sharpness of the Worst-Case Value-at-Risk Bound\\ for Large Portfolios without Monotone Densities}
 \author{Adrien Portier\thanks{Email: \href{mailto:portier.adrien@outlook.com}{portier.adrien@outlook.com}.}}
@@ -70,7 +70,7 @@
 \maketitle
 
 \begin{abstract}
-Let the distributions of $n$ risks be given, but not their dependence. The convolution bound of Blanchet, Lam, Liu, and Wang (2025) is an upper bound for the Value-at-Risk of the sum. It is known to be sharp if the densities beyond the individual Values-at-Risk are decreasing, and it is in general not sharp for other shapes. We prove that the bound is exactly attained for every large portfolio, for unbounded risks and without any assumption on the shape of the densities. It suffices that the densities are bounded below directly above the individual Values-at-Risk and that the tails satisfy a mild regularity condition; if the risks have different distributions, the second moments of the tails and the hazard rates must be controlled uniformly. The number of risks from which the equality holds depends only on the constants in these conditions. For bounded risks the worst Value-at-Risk is then equal to the sum of the Expected Shortfalls, with an explicit number of risks.
+We study the worst-case Value-at-Risk of an aggregate portfolio $X_1+\dots+X_n$ when the marginal distributions of the $n$ risks are fixed but their dependence structure is unknown. The convolution bound of Blanchet, Lam, Liu, and Wang (2025) provides an explicit upper bound valid for arbitrary marginals; it is known to be sharp when the tail densities above the individual Values-at-Risk are decreasing, but need not be sharp for general shapes. We prove that the convolution bound is exactly attained for every sufficiently large portfolio, for unbounded risks and without any shape restriction on the tail densities. It suffices that the densities are uniformly bounded below immediately above the individual Values-at-Risk and that the tails satisfy a mild regularity condition; for heterogeneous portfolios, the hazard rates and tail second-order decay are additionally controlled uniformly. The threshold portfolio size beyond which exact equality holds depends only on the constants in these conditions. For bounded risks, the worst-case Value-at-Risk coincides with the sum of the Expected Shortfalls beyond an explicit portfolio size that scales linearly with the ratio of the support length to the core length.
 \end{abstract}
 
 \noindent\textbf{Keywords.} Value-at-Risk, Expected Shortfall, dependence uncertainty, risk aggregation, joint mixability, convolution bound, quantile aggregation.
@@ -79,66 +79,142 @@ Let the distributions of $n$ risks be given, but not their dependence. The convo
 
 \section{Introduction}\label{sec:intro}
 
-\subsection{The question}
+In insurance and banking regulation, capital requirements are routinely computed for an aggregate loss $X_1+\dots+X_n$ whose marginal distributions $F_1,\dots,F_n$ can be calibrated from loss data or internal models, whereas the joint dependence structure---especially in the extreme tail---remains poorly identified. Because Value-at-Risk ($\VaR$) is not subadditive, the worst-case $\VaR_\alpha(X_1+\dots+X_n)$ over all dependence structures compatible with $F_1,\dots,F_n$ has become a central benchmark for quantifying dependence model risk~\cite{EPR2013}.
 
-The distributions of the single risks $X_1,\dots,X_n$ of a portfolio can often be estimated, but their dependence is much less known. The largest possible Value-at-Risk of $X_1+\dots+X_n$ over all dependence structures is therefore a standard measure of model uncertainty~\cite{EPR2013}. Wang, Peng, and Yang~\cite{WPY2013} computed it for identical distributions with a decreasing density in the tail. Blanchet, Lam, Liu, and Wang~\cite{BLLW2025} proved an explicit bound for all distributions, the convolution bound, and its sharpness for decreasing densities and in some other cases; they mention the sharpness under general conditions as a challenge. In practice the density in the tail need not be decreasing, for example if a portfolio contains catastrophe risks with a typical claim size. For large $n$ and some classes of distributions the quotient of the worst Value-at-Risk and the sum of the Expected Shortfalls tends to $1$~\cite{PWW2013,PR2014,EWW2015}. Is the bound exact for a finite portfolio without an assumption on the shape of the densities?
+Exact evaluation of this worst-case $\VaR_\alpha$ is closely linked to \emph{joint mixability}, the existence of a coupling whose sum is almost surely constant. This connection was established by Wang and Wang~\cite{WangWang2011} and Wang, Peng, and Yang~\cite{WPY2013}, who obtained an explicit formula for all portfolio sizes $n$ when the risks are identically distributed with a decreasing density beyond their individual $\VaR_\alpha$. More recently, Blanchet, Lam, Liu, and Wang~\cite{BLLW2025} established a general upper bound---the \emph{convolution bound}---for arbitrary marginal distributions, proved its sharpness under decreasing tail densities and in several structured settings, and highlighted its sharpness under general shape-free assumptions as an open challenge. In practice, however, tail densities of realistic loss portfolios are seldom monotone: catastrophe exposures with characteristic event sizes, mixtures of attritional and large-claim regimes, or layered reinsurance structures naturally produce multiple modes, flat regions, and point masses above the individual $\VaR_\alpha$ thresholds.
 
-\subsection{Main results}
+When no monotonicity assumption is available, existing general results are largely asymptotic: for wide classes of marginal distributions, the ratio of the worst-case $\VaR_\alpha$ to the sum of the individual Expected Shortfalls ($\ES_\alpha$) converges to $1$ as $n\to\infty$~\cite{PWW2013,PR2014,EWW2015}. Such asymptotic equivalence leaves open whether the sharper finite-$n$ convolution bound of~\cite{BLLW2025} is \emph{exactly attained} once $n$ is large. In the bounded setting, a parallel body of work on complete and joint mixability---originating with Puccetti, Wang, and Wang~\cite{PWW2012} and an open question posed by Wang~\cite{Wang2015}---has recently shown that absolutely continuous distributions on bounded intervals become completely mixable for large $n$~\cite{Shmalo2026}, with a heterogeneous extension in the Lean-formalized development~\cite{MixesLean}; this implies exact attainment of the Expected Shortfall sum for large bounded portfolios.
 
-\paragraph{Setting.} Let $0<\alpha<1$ and $\VaR_\alpha(X)\defeq\inf\{x:\PP(X\le x)>\alpha\}$. Let $F_1,\dots,F_n$ be the distributions of the risks and $a_i\defeq\VaR_\alpha(X_i)$ for $X_i\sim F_i$. The distribution $G_i$ of the excess in the tail is defined by
+The main contribution of this paper is to bridge the gap between asymptotic equivalence and exact finite-$n$ attainment for \emph{unbounded} risks without any assumption on the shape of the tail densities. Under a local lower bound on the density immediately above each individual $\VaR_\alpha$ and mild tail regularity, Theorem~\ref{thm:main} proves that the convolution bound is exactly attained for all $n\ge N$, where $N$ depends only on the regularity constants of the class. Along the way, we establish a self-contained bounded-risk result (Theorem~\ref{thm:bounded}) whose explicit threshold scales \emph{linearly} in the ratio of the support length to the core length; this linear scaling is the key quantitative ingredient that allows us to handle unbounded risks whose truncated support grows linearly with $n$.
+
+\subsection{Problem formulation and main results}
+
+We begin by formalizing the risk measures, the tail excess distributions, and the convolution functional of~\cite{BLLW2025}.
+
+\begin{definition}[Value-at-Risk, Expected Shortfall, and convolution functional]\label{def:setting}
+Fix a confidence level $\alpha\in\oointerval01$. For a real-valued random variable $X$, its upper Value-at-Risk is
 \[
-G_i(\ocinterval{x}{\infty})\defeq\overline G_i(x)\defeq\frac{\PP(X_i>a_i+x)}{1-\alpha},\qquad x\ge0,
+\VaR_\alpha(X)\defeq\inf\{x\in\R:\PP(X\le x)>\alpha\},
 \]
-and $G_i(\{0\})\defeq1-\overline G_i(0)$. Let $Q_i(v)\defeq\inf\{x\ge0:\overline G_i(x)\le1-v\}$, $0<v<1$, be the quantile function of $G_i$. So $\int_0^1Q_i(v)\,dv=\ES_\alpha(X_i)-a_i$ with the Expected Shortfall $\ES_\alpha(X_i)=\frac1{1-\alpha}\int_\alpha^1\VaR_u(X_i)\,du$. For $\beta=(\beta_1,\dots,\beta_n)\in[0,1]^n$ with $\bar\beta\defeq\beta_1+\dots+\beta_n<1$ let
+and, provided $\EE[\max(X,0)]<\infty$, its Expected Shortfall is
+\[
+\ES_\alpha(X)\defeq\frac1{1-\alpha}\int_\alpha^1\VaR_u(X)\,du.
+\]
+Given marginal probability distributions $F_1,\dots,F_n$ on $\R$ with $X_i\sim F_i$, set $a_i\defeq\VaR_\alpha(X_i)$. The \emph{tail excess distribution} $G_i$ is the probability measure on $\cointerval0\infty$ characterized by its survival function
+\[
+\overline G_i(x)\defeq G_i(\oointerval{x}{\infty})\defeq\frac{\PP(X_i>a_i+x)}{1-\alpha},\qquad x\ge0,
+\]
+together with the point mass $G_i(\{0\})\defeq1-\overline G_i(0)\ge0$. Its left-continuous quantile function is $Q_i(v)\defeq\inf\{x\ge0:\overline G_i(x)\le1-v\}$ for $v\in\oointerval01$, with $Q_i(0)\defeq0$. On the open simplex $\Delta_n^\circ\defeq\{\boldsymbol{\beta}=(\beta_1,\dots,\beta_n)\in[0,1]^n:\bar\beta<1\}$, where $\bar\beta\defeq\sum_{i=1}^n\beta_i$, the \emph{convolution functional} is defined by
 \begin{equation}\label{eq:f}
-f(\beta)\defeq\frac1{1-\bar\beta}\sum_{i=1}^n\int_{\bar\beta-\beta_i}^{1-\beta_i}Q_i(v)\,dv .
+f(\boldsymbol{\beta})\defeq\frac1{1-\bar\beta}\sum_{i=1}^n\int_{\bar\beta-\beta_i}^{1-\beta_i}Q_i(v)\,dv.
 \end{equation}
-For all joint distributions $\VaR_\alpha(X_1+\dots+X_n)\le\sum_ia_i+\inf_\beta f(\beta)$. This is the convolution bound~\cite{BLLW2025}; see Lemma~\ref{lem:upper}.
+\end{definition}
 
-\paragraph{Assumptions.} Let $c,\eps,x_0,e_0>0$, and let $\omega$ be a nonincreasing function on $\cointerval0\infty$ with $\omega(x)\to0$ for $x\to\infty$. For all $i$:
+Right-continuity of the cumulative distribution function of $X_i$ yields $\PP(X_i\le a_i)\ge\alpha$, so $\overline G_i(0)\in[0,1]$ and $G_i$ is indeed a well-defined probability measure on $\cointerval0\infty$. Moreover, $a_i+Q_i((u-\alpha)/(1-\alpha))$ agrees with $\VaR_u(X_i)$ for almost every $u\in\oointerval\alpha1$, so the mean of $G_i$ is $\int_0^1Q_i(v)\,dv=\ES_\alpha(X_i)-a_i$, and in particular $f(\mathbf{0})=\sum_{i=1}^n(\ES_\alpha(X_i)-a_i)$, where $\mathbf{0}\defeq(0,\dots,0)\in\Delta_n^\circ$. Using the upper quantile $\VaR_\alpha$ ensures that $\VaR_\alpha(S)\ge t$ if and only if $\PP(S\ge t)\ge1-\alpha$, so the supremum of $\VaR_\alpha(X_1+\dots+X_n)$ over all couplings is attained as a maximum. By the convolution bound~\cite{BLLW2025} (see Lemma~\ref{lem:upper}), every coupling with marginals $F_1,\dots,F_n$ satisfies
+\[
+\VaR_\alpha(X_1+\dots+X_n)\le\sum_{i=1}^na_i+\inf_{\boldsymbol{\beta}\in\Delta_n^\circ}f(\boldsymbol{\beta}).
+\]
+
+\begin{definition}[Joint and complete mixability]\label{def:mixability}
+Probability distributions $P_1,\dots,P_n$ on $\R$ are \emph{jointly mixable} if there exist random variables $X_i\sim P_i$ ($i=1,\dots,n$) on a common probability space such that $X_1+\dots+X_n$ is almost surely constant. When $P_1=\dots=P_n=P$, the distribution $P$ is called \emph{$n$-completely mixable} (or simply \emph{completely mixable} when $n$ is clear from context).
+\end{definition}
+
+Joint mixability translates directly into worst-case $\VaR_\alpha$ by conditioning on a tail event of probability $1-\alpha$. Indeed, if the tail excess distributions $G_1,\dots,G_n$ are jointly mixable, a coupling $(Y_1,\dots,Y_n)$ with constant sum $\sum_{i=1}^n\EE[Y_i]=\sum_{i=1}^n(\ES_\alpha(X_i)-a_i)$ can be placed on an event $D$ of probability $1-\alpha$ by setting $X_i=a_i+Y_i$ on $D$ and completing the lower part of each $F_i$ on $D^c$ (Lemma~\ref{lem:upper}). On $D$ the aggregate loss equals $\sum_{i=1}^n\ES_\alpha(X_i)$, giving $\VaR_\alpha(X_1+\dots+X_n)\ge\sum_{i=1}^n\ES_\alpha(X_i)$, which matches the upper bound at $\boldsymbol{\beta}=\mathbf{0}$. For unbounded risks, $G_1,\dots,G_n$ need not be jointly mixable as a whole; attaining $\sum_{i=1}^na_i+f(\boldsymbol{\beta})$ then requires \emph{partial} joint mixability, in which a small fraction $\bar\beta$ of the tail probability is carved out to accommodate single extreme losses while the quantile-truncated excess laws on $\oointerval{\bar\beta-\beta_i}{1-\beta_i}$ are coupled to a constant sum.
+
+\paragraph{Standing assumptions.}
+Let $c,\eps,x_0,e_0>0$, and let $\omega\colon\cointerval0\infty\to\cointerval0\infty$ be a nonincreasing function satisfying $\lim_{x\to\infty}\omega(x)=0$. We assume that for every $i\in\{1,\dots,n\}$:
 \begin{enumerate}
-\item[(A)] $G_i(\ocinterval{x}{x'})\ge c\,(x'-x)$ for $0\le x<x'\le\eps$.
-\item[(B)] $\int_{\ocinterval x\infty}w\,G_i(dw)\le\omega(x)$ for $x\ge0$.
-\item[(C)] There is a nonincreasing function $\kappa_i\ge0$ on $\cointerval{x_0}\infty$ such that $G_i(\ocinterval{x}{x'})\le\kappa_i(x)\,(x'-x)$ and $x^2\kappa_i(x)\le\omega(x)$ for $x_0\le x<x'$.
+\item[(A)] $G_i(\ocinterval{x}{x'})\ge c\,(x'-x)$ for all $0\le x<x'\le\eps$.
+\item[(B)] $\int_{\oointerval{x}{\infty}}w\,G_i(dw)\le\omega(x)$ for all $x\ge0$.
+\item[(C)] There exists a nonincreasing function $\kappa_i\colon\cointerval{x_0}\infty\to\cointerval0\infty$ such that $G_i(\ocinterval{x}{x'})\le\kappa_i(x)\,(x'-x)$ and $x^2\kappa_i(x)\le\omega(x)$ for all $x_0\le x<x'$.
 \end{enumerate}
-In addition we suppose one of the following conditions:
+In addition, we assume one of the following two structural conditions:
 \begin{enumerate}
-\item[(I)] $G_1=\dots=G_n$, or
-\item[(II)] (C) holds with $\kappa_i(x)=\overline G_i(x)/e_0$.
+\item[(I)] $G_1=\dots=G_n$ (homogeneous tail excesses), or
+\item[(II)] condition \textup{(C)} holds with $\kappa_i(x)=\overline G_i(x)/e_0$ for all $i$ and $x\ge x_0$.
 \end{enumerate}
-Condition (A) says that the density is at least $c$ directly above $\VaR_\alpha(X_i)$. If $G_i$ has a density $g_i$ on $\cointerval{x_0}\infty$, then (C) holds with $\kappa_i(x)=\sup_{w\ge x}g_i(w)$ if $x^2g_i(x)\to0$ uniformly. This is a weak condition, since (B) requires a finite mean. Condition (II) says that the hazard rates $g_i/\overline G_i$ are at most $1/e_0$ on $\cointerval{x_0}\infty$ and that $x^2\,\overline G_i(x)\to0$ uniformly. It is satisfied, for example, for all finite families of lognormal distributions, gamma distributions, Weibull distributions with shape at most $1$, and Pareto distributions with index larger than $2$. For identical distributions every Pareto index larger than $1$ is possible. The values of the distributions between $\eps$ and $x_0$ are arbitrary; there may be several modes, gaps, and atoms.
+
+Condition~(A) requires that each $G_i$ admits a Lebesgue density component bounded below by $c$ immediately above $\VaR_\alpha(X_i)$, while condition~(B) provides uniform tail integrability. When $G_i$ has a density $g_i$ on $\cointerval{x_0}\infty$, condition~(C) holds with $\kappa_i(x)=\sup_{w\ge x}g_i(w)$ whenever $x^2g_i(x)\to0$ uniformly as $x\to\infty$, which is a mild regularity requirement given the finite-mean assumption~(B). Condition~(II) asks that the hazard rates $g_i/\overline G_i$ remain uniformly bounded by $1/e_0$ on $\cointerval{x_0}\infty$ and that $x^2\,\overline G_i(x)\to0$ uniformly as $x\to\infty$. Crucially, no restriction whatsoever is imposed on the behavior of $G_i$ on the intermediate interval $\oointerval{\eps}{x_0}$: the distributions may have arbitrarily many modes, gaps, or atoms there.
 
 \begin{mainresult}
 \begin{theorem}\label{thm:main}
-Suppose that \textup{(A)}, \textup{(B)}, and \textup{(C)} hold and that \textup{(I)} or \textup{(II)} holds. There is a number $N$ that depends only on $c$, $\eps$, $x_0$, $e_0$, and $\omega$ such that for all $n\ge N$
+Suppose that \textup{(A)}, \textup{(B)}, and \textup{(C)} hold, and that either \textup{(I)} or \textup{(II)} holds. Then there exists an integer $N$, depending only on $c$, $\eps$, $x_0$, $e_0$, and $\omega$, such that for all $n\ge N$,
 \begin{equation}\label{eq:main}
-\max\,\VaR_\alpha(X_1+\dots+X_n)=\sum_{i=1}^na_i+\min_\beta f(\beta),
+\max\,\VaR_\alpha(X_1+\dots+X_n)=\sum_{i=1}^na_i+\min_{\boldsymbol{\beta}\in\Delta_n^\circ}f(\boldsymbol{\beta}),
 \end{equation}
-where the maximum is over all joint distributions with the marginal distributions $F_1,\dots,F_n$. In case \textup{(I)} the minimum is attained for $\beta_1=\dots=\beta_n$.
+where the maximum is taken over all joint distributions with marginal distributions $F_1,\dots,F_n$. In case \textup{(I)}, the minimum is attained at a symmetric vector with $\beta_1=\dots=\beta_n$.
 \end{theorem}
 \end{mainresult}
 
-In case (I), with $G\defeq G_i$ and $Q\defeq Q_i$, the right-hand side is
+In the homogeneous case~(I), writing $G\defeq G_i$ and $Q\defeq Q_i$, the right-hand side of~\eqref{eq:main} simplifies to
 \[
-n\,a_1+n\min_{0\le b<1/n}\frac1{1-nb}\int_{(n-1)b}^{1-b}Q(v)\,dv .
+n\,a_1+n\min_{0\le b<1/n}\frac1{1-nb}\int_{(n-1)b}^{1-b}Q(v)\,dv,
 \]
-This is the formula of Wang, Peng, and Yang~\cite{WPY2013}, who proved it for all $n$ if the density of $G$ is decreasing. If the risks are bounded, the minimum is attained at $\beta=0$ for large $n$, and there is an explicit number of risks. In this case the density need not be positive near $\VaR_\alpha(X_i)$.
+recovering the exact formula proved by Wang, Peng, and Yang~\cite{WPY2013} for all $n$ under a decreasing tail density. When the tail excess distributions are uniformly bounded, the minimum in~\eqref{eq:main} is attained at $\boldsymbol{\beta}=\mathbf{0}$ for large $n$, the positivity requirement need not be placed at the left endpoint $0$, and the threshold portfolio size is completely explicit.
 
 \begin{mainresult}
 \begin{theorem}[Bounded risks]\label{thm:bounded}
-Let $0<H\le R$ and $0<q\le1$. Suppose that every $G_i$ is concentrated on $[0,R]$ and that for every $i$ there is an interval $J_i\subset[0,R]$ of length $H$ on which $G_i$ has at least the density $q/H$. Then for
+Let $0<H\le R$ and $0<q\le1$. Suppose that every $G_i$ is supported on $[0,R]$ and that for each $i\in\{1,\dots,n\}$ there exists an interval $J_i\subset[0,R]$ of length $H$ such that $G_i\ge q\,U(J_i)$, where $U(J_i)$ denotes the uniform distribution on $J_i$ (that is, the absolutely continuous part of $G_i$ has density at least $q/H$ on $J_i$). Then for every
 \begin{equation}\label{eq:N}
-n\ge\Big(\frac{36R}H+2\Big)\Big(\frac3{2q}+1\Big)
+n\ge\Big(\frac{36R}H+2\Big)\Big(\frac3{2q}+1\Big),
 \end{equation}
-the largest $\VaR_\alpha(X_1+\dots+X_n)$ is equal to $\sum_{i=1}^n\ES_\alpha(X_i)$.
+the worst-case $\VaR_\alpha(X_1+\dots+X_n)$ is equal to $\sum_{i=1}^n\ES_\alpha(X_i)$.
 \end{theorem}
 \end{mainresult}
 
-Condition (A) cannot simply be omitted in Theorem~\ref{thm:main}. Let $G_i=G$ with $G(\{0\})>0$ and $G(\oointerval01)=0$, and let $G$ have a positive continuous density on $\cointerval1\infty$. The minimum in case (I) is attained at some $b>0$, and $Q((n-1)b)=0$ for large $n$, so that by the first-order condition the minimal value of $f$ is $s=Q(1-b)$. If the bound were attained, then on a part of the tail the sum of the excesses would be equal to $s$, and each single excess would have the range $[0,s]$ there (Lemma~\ref{lem:upper}). If one excess is between $s-1$ and $s$, then the sum of the others is between $0$ and $1$. This is impossible.
+Theorem~\ref{thm:bounded} is closely related to the recent affirmative resolutions of Wang's bounded-interval mixability question~\cite{Wang2015} by Shmalo~\cite{Shmalo2026} (for identical distributions) and the heterogeneous Lean formalization~\cite{MixesLean}; we obtain it with different explicit constants as an immediate corollary of Lemma~\ref{lem:mix} in Section~\ref{sec:lemmas}.
 
-\subsection{Illustration}
+\begin{remark}[Linear scaling in the support-to-core ratio]\label{rem:linear}
+A decisive quantitative feature of~\eqref{eq:N} is that the threshold scales as $O(R/(Hq))$---that is, \emph{linearly} in the support-to-core ratio $R/H$. This linear dependence is the exact technical engine behind Theorem~\ref{thm:main}. In Section~\ref{sec:proof}, after isolating single excesses above $L\defeq\delta n$, the remaining truncated marginals live on $[0,\delta n]$ while their uniform core retains a fixed length $H=\eps/2$ and weight $q=c\eps/4$, so $R/H=2\delta n/\eps$ grows linearly with $n$. Because the required portfolio size in~\eqref{eq:N} is linear in $R/H$ with coefficient $O(\delta/(c\eps^2))$, choosing $\delta$ small enough forces the right-hand side of~\eqref{eq:N} below $n/2+O(1)$, closing the proof for all large $n$. Any superlinear dependence on $R/H$ in~\eqref{eq:N} would break this scaling argument.
+\end{remark}
 
-Figure~\ref{fig:example} shows an example with identical distributions and up to $1000$ risks. The distribution $G$ is a mixture of an exponential distribution with mean $\frac12$ (weight $0.1$), two gamma distributions with the shape $100$ and the means $3$ (weight $0.6$) and $8$ (weight $0.15$), and the distribution with $\overline G(x)=1/(1+(x/3)^{3/2})$ (weight $0.15$). The parameters were chosen for the illustration. The density has two high peaks, and the variance is infinite. The curve is the right-hand side of~\eqref{eq:main} divided by $n$, for $a_i=0$. The dots belong to the best dependence that was found by the rearrangement algorithm~\cite{EPR2013}. For $n=4$ and $n=5$ the dots are below the curve, by $0.5\%$ and $1.2\%$, and a finer grid does not reduce the difference. For $6\le n\le100$ the difference is at most $0.06\%$. It is a discretization error: for $n=50$ it decreases from $0.0050$ to $0.0010$ if the grid has $100\,000$ instead of $20\,000$ points. So the number $N$ from the proof, which is not optimized, is much larger than necessary in this example. The sum of the Expected Shortfalls is a poor approximation for a few risks: it is $9\%$ too large for $n=6$ and still $2\%$ too large for $n=100$.
+\begin{example}[Parametric families and the role of condition \textup{(II)}]\label{ex:parametric}
+Consider a Pareto loss $X$ with survival function $\PP(X>t)=(t_0/t)^\gamma$ for $t\ge t_0>0$ and tail index $\gamma>1$. Then $a=\VaR_\alpha(X)=t_0(1-\alpha)^{-1/\gamma}$, and its tail excess distribution $G$ satisfies
+\[
+\overline G(x)=\Big(1+\frac xa\Big)^{-\gamma},\qquad g(x)=\frac\gamma a\Big(1+\frac xa\Big)^{-\gamma-1},\qquad x\ge0.
+\]
+Clearly~(A) holds on $[0,a]$ since $g$ is continuous and positive at $0$, while~(B) holds because $\int_x^\infty w\,g(w)\,dw=O(x^{1-\gamma})\to0$ as $x\to\infty$. Since $g$ is nonincreasing, condition~(C) holds with $\kappa(x)=g(x)$, as $x^2g(x)=O(x^{1-\gamma})\to0$ for every $\gamma>1$. Consequently, in the homogeneous case~(I), Theorem~\ref{thm:main} covers \emph{every} Pareto tail index $\gamma>1$, including the infinite-variance regime $1<\gamma\le2$.
+
+For heterogeneous portfolios, condition~(II) requires both a bounded hazard rate and uniform decay $x^2\,\overline G_i(x)\to0$. The hazard rate $g(x)/\overline G(x)=\gamma/(a+x)$ is bounded by $\gamma/a$ for all $\gamma>1$, but $x^2\,\overline G(x)\sim a^\gamma x^{2-\gamma}$ vanishes as $x\to\infty$ if and only if $\gamma>2$. The structural reason for this gap lies in the extreme-loss compensation inequality~\eqref{eq:star} in Section~\ref{sec:proof}, which demands $\beta_k/\kappa_k(x_k)\ge n\bar\beta/c$ whenever $\beta_k>0$: under~(I), symmetry forces $\beta_k=\bar\beta/n$ so $\bar\beta$ cancels out and only $x^2\kappa(x)\to0$ is needed; under~(II), unequal weights $\beta_k$ prevent cancellation, so one controls $\beta_k/\kappa_k(x_k)=e_0$ from below via the hazard rate and forces $n\bar\beta\to0$ via $x^2\,\overline G_i(x)\to0$.
+
+More generally, any finite collection of lognormal distributions, gamma distributions, Weibull distributions with shape parameter at most $1$, and Pareto distributions with index $\gamma>2$ satisfies~\textup{(A)}--\textup{(C)} and~\textup{(II)} (for lognormal and Weibull with shape $\le1$ the hazard rate is bounded on $\cointerval{x_0}\infty$, and for gamma distributions it converges to the rate parameter, while $x^2\,\overline G_i(x)\to0$ in all cases). Moreover, perturbing any such family arbitrarily on $\oointerval{\eps}{x_0}$---for example, by mixing in multimodal components or atoms supported in $\oointerval{\eps}{x_0}$---preserves all standing assumptions.
+\end{example}
+
+Condition~(A) cannot simply be dropped from Theorem~\ref{thm:main}, even for homogeneous smooth tails with an atom at $0$.
+
+\begin{example}[Necessity of condition \textup{(A)}]\label{ex:gap}
+Let $G_1=\dots=G_n=G$, where $G$ has an atom $p_0\defeq G(\{0\})\in\oointerval01$, assigns no mass to the gap $\oointerval01$, and admits a positive continuous density on $\cointerval1\infty$ satisfying~\textup{(B)} and~\textup{(C)} with unbounded support. Let $m\defeq\int_0^1Q(v)\,dv\in\oointerval0\infty$. We show that for all sufficiently large $n$, the convolution bound is strictly larger than the worst-case $\VaR_\alpha$:
+\[
+\max\,\VaR_\alpha(X_1+\dots+X_n)<n\,a_1+\min_{\boldsymbol{\beta}\in\Delta_n^\circ}f(\boldsymbol{\beta}).
+\]
+
+\emph{Step 1: locating the minimizer.} Pick $v_1\in\oointerval{p_0}1$ such that $Q(v_1)>2m$ (possible since $Q(v)\to\infty$ as $v\uparrow1$), and set $v_0\defeq(1+v_1)/2$. Let $\boldsymbol{\beta}\in\Delta_n^\circ$ with $\bar\beta\ge p_0$.
+\begin{itemize}
+\item If $\bar\beta\ge v_0$, at most $1/(v_0-v_1)$ indices satisfy $\beta_i>v_0-v_1$. For every other index $i$, $\bar\beta-\beta_i\ge v_1$, so monotonicity of $Q$ gives $\frac1{1-\bar\beta}\int_{\bar\beta-\beta_i}^{1-\beta_i}Q(v)\,dv\ge Q(v_1)>2m$, whence $f(\boldsymbol{\beta})>(n-1/(v_0-v_1))2m>nm=f(\mathbf{0})$ for large $n$.
+\item If $p_0\le\bar\beta<v_0$, put $u_i\defeq\max(\bar\beta-\beta_i,p_0)\in[p_0,\bar\beta]$. Since $Q$ vanishes on $\oointerval0{p_0}$ and is nondecreasing, the average of $Q$ on $\oointerval{u_i}1$ is at least its average on $\oointerval{p_0}1$, which is $m/(1-p_0)$. Because $1-u_i\ge1-\bar\beta>1-v_0$, we have $\int_{\bar\beta-\beta_i}^1Q(v)\,dv\ge\frac{1-\bar\beta}{1-p_0}\,m$ for every $i$. Using $Q\le A+Q\ind{\{Q>A\}}$ as in~\eqref{eq:parts}, we obtain
+\[
+f(\boldsymbol{\beta})\ge\frac{nm}{1-p_0}-\frac{A+n\int_{\oointerval A\infty}w\,G(dw)}{1-v_0},
+\]
+which exceeds $nm=f(\mathbf{0})$ for all large $n$ once $A$ is chosen so that $\int_{\oointerval A\infty}w\,G(dw)<\frac{p_0(1-v_0)}{2(1-p_0)}m$.
+\end{itemize}
+Hence, for large $n$, every minimizer of $f$ satisfies $\bar\beta<p_0$. On $\{\bar\beta<p_0\}$, $Q$ vanishes on $\oointerval0{\bar\beta-\beta_i}$, so $f(\boldsymbol{\beta})=\frac1{1-\bar\beta}\sum_{i=1}^n\psi(\beta_i)$ with $\psi(t)\defeq\int_0^{1-t}Q(v)\,dv$. Since $\psi'(t)=-Q(1-t)$ is nondecreasing, $\psi$ is convex on $[0,1]$, and Jensen's inequality gives $f(\boldsymbol{\beta})\ge f(\bar\beta/n,\dots,\bar\beta/n)$. For $b\in\oointerval0{p_0/n}$,
+\[
+(1-nb)\big(f(b,\dots,b)-nm\big)=nb\Big(nm-\frac1b\int_{1-b}^1Q(v)\,dv\Big)<0
+\]
+for sufficiently small $b>0$ because $Q(v)\to\infty$ as $v\uparrow1$. Thus the global minimum of $f$ is attained at a symmetric vector $\boldsymbol{\beta}^*=(b^*,\dots,b^*)$ with $0<nb^*<p_0$.
+
+\emph{Step 2: impossibility of attainment.} Since $(n-1)b^*<p_0$, we have $Q((n-1)b^*)=0$, while $1-b^*>p_0$ (for $n\ge2$) is a continuity point of $Q$. Setting the derivative of $b\mapsto\frac{n}{1-nb}\int_0^{1-b}Q(v)\,dv$ to zero at $b^*$ yields $s\defeq f(\boldsymbol{\beta}^*)=Q(1-b^*)>1$. If the convolution bound were attained, Lemma~\ref{lem:upper} would supply a coupling $(Y_1,\dots,Y_n)$ of $G$ and an event $D$ of probability $nb^*$ such that on $D^c$ we have $\sum_{i=1}^nY_i=s$ almost surely and each $Y_i$ conditionally on $D^c$ has the law of $Q(U)$ with $U\sim U(\oointerval{(n-1)b^*}{1-b^*})$. Because $G$ has a positive density on $\cointerval1\infty$ and $\max(1,s-1)<s$, the event $\{Y_1\in\oointerval{\max(1,s-1)}{s}\}\cap D^c$ has positive probability. On this event,
+\[
+\sum_{j=2}^nY_j=s-Y_1\in\oointerval01,
+\]
+which is impossible because every $Y_j$ takes values in $\{0\}\cup\cointerval1\infty$ almost surely.
+\end{example}
+
+\subsection{Numerical comparison with the rearrangement algorithm}
+
+Figure~\ref{fig:example} illustrates Theorem~\ref{thm:main} on a homogeneous portfolio of up to $n=1000$ risks with $a_i=0$ and a strongly non-monotone, infinite-variance tail excess distribution $G$. Specifically, $G$ is a four-component mixture consisting of an exponential distribution with mean $1/2$ (weight $0.1$), two gamma distributions with shape parameter $100$ and means $3$ (weight $0.6$) and $8$ (weight $0.15$), and a heavy-tailed Burr-type component with survival function $1/(1+(x/3)^{3/2})$ (weight $0.15$). The density exhibits two sharp modes around $3$ and $8$, while the heavy-tailed component decays like $(x/3)^{-3/2}$, so the variance is infinite; nonetheless, all conditions of Theorem~\ref{thm:main} in case~(I) are satisfied.
+
+The solid curve displays the convolution bound per risk (the right-hand side of~\eqref{eq:main} divided by $n$), the horizontal dashed line marks $\ES_\alpha(X_1)$, and the circular markers represent the best lower bounds obtained with the rearrangement algorithm~\cite{EPR2013}. For $n=4$ and $n=5$, the numerical values lie below the convolution bound by $0.5\%$ and $1.2\%$, respectively, and refining the discretization grid does not eliminate the gap. Starting at $n=6$ and up to $n=100$, the discrepancy drops to at most $0.06\%$ and reflects pure discretization error: for $n=50$, increasing the grid from $20\,000$ to $100\,000$ points reduces the gap from $0.0050$ to $0.0010$. At the same time, the Expected Shortfall sum remains a noticeably conservative approximation for moderate portfolios, overstating the worst-case $\VaR_\alpha$ by $9\%$ at $n=6$ and still by $2\%$ at $n=100$.
 
 \begin{figure}[ht]
 \centering
@@ -152,192 +228,250 @@ Figure~\ref{fig:example} shows an example with identical distributions and up to
 \end{axis}
 \end{tikzpicture}
 % end of figure
-\caption{Worst Value-at-Risk per risk as a function of the number of risks, for a tail distribution with two peaks and infinite variance.}\label{fig:example}
+\caption{Worst-case Value-at-Risk per risk as a function of the portfolio size $n$, for a bimodal tail excess distribution with infinite variance.}\label{fig:example}
 \end{figure}
 
-\subsection{Related work}
+\begin{remark}[Threshold size and the small-$n$ regime]\label{rem:smalln}
+The threshold $N$ arising from the proof of Theorem~\ref{thm:main} is not optimized and is substantially larger than the numerical transition at $n=6$ visible in Figure~\ref{fig:example}. Conversely, the persistent gaps at $n=4$ and $n=5$ confirm that without monotonicity of the tail densities, the convolution bound can be strictly loose for small portfolios. Characterizing the exact minimal threshold $N$---or determining sharp worst-case $\VaR_\alpha$ bounds for small $n$ under multimodal densities---remains an open problem.
+\end{remark}
 
-Distributions are called \emph{jointly mixable} if they admit a coupling with a constant sum. The worst Value-at-Risk is attained by couplings whose sum is constant on a large part of the tail; the connection is due to Wang and Wang~\cite{WangWang2011} and Wang, Peng, and Yang~\cite{WPY2013}. Puccetti, Wang, and Wang~\cite{PWW2012} proved that a distribution on an interval with a density that is bounded below is completely mixable for large $n$, and Wang~\cite{Wang2015} asked whether this holds for all absolutely continuous distributions on a bounded interval. Shmalo~\cite{Shmalo2026} answered this affirmatively, with an explicit number of variables for identical distributions. A result for different distributions is contained in the formalized text~\cite{MixesLean}. Theorem~\ref{thm:bounded} is essentially a consequence of these results, with other constants; we give a short proof. The new result is Theorem~\ref{thm:main}, in which the risks are unbounded, the length of the relevant range grows linearly in $n$, and the sum cannot be constant on the whole tail. Table~\ref{tab:known} gives an overview.
+\subsection{Overview of the construction}
 
-\begin{table}[ht]
-\centering
-\small
-\renewcommand{\arraystretch}{1.25}
-\begin{tabular}{>{\raggedright\arraybackslash}p{5.6cm} >{\raggedright\arraybackslash}p{5.0cm} >{\raggedright\arraybackslash}p{4.0cm}}
-\toprule
-Tail distributions & Worst Value-at-Risk & Source\\
-\midrule
-identical, decreasing density & formula for all $n$ & \cite{WPY2013}\\
-decreasing densities & convolution bound for all $n$ & \cite{BLLW2025}\\
-general & quotient with the sum of the Expected Shortfalls tends to $1$ & \cite{PWW2013,PR2014,EWW2015}\\
-bounded, density bounded below on an interval & sum of the Expected Shortfalls for large $n$ & \cite{Shmalo2026,MixesLean}, Theorem~\ref{thm:bounded}\\
-\midrule
-unbounded, no assumption on the shape & convolution bound for large $n$ & Theorem~\ref{thm:main}\\
-\bottomrule
-\end{tabular}
-\caption{Known and new results on the worst Value-at-Risk.}\label{tab:known}
-\end{table}
-
-\subsection{Method}
-
-We construct a coupling that attains the bound. The first-order conditions at the minimum of $f$ give the decomposition of the tail. With probability $\bar\beta$ one risk is extremely large and the others are close to their Values-at-Risk. On the rest of the tail the excesses must have a constant sum, although one of them can be of the order $n$. We first treat the case that one excess is larger than $\delta n$ for a small $\delta$; this has a small probability, and the other excesses compensate the difference. The remaining distributions are concentrated on an interval of length $\delta n$, and a lemma on joint mixability with a linear dependence on this length gives the constant sum. Figure~\ref{fig:scheme} shows the structure.
+Our proof is constructive: we build an explicit coupling of the tail excesses $Y_i\sim G_i$ whose sum is at least $f(\boldsymbol{\beta})$ almost surely, at a minimizer $\boldsymbol{\beta}$ of $f$. First-order optimality conditions at $\boldsymbol{\beta}$ dictate a natural decomposition of the tail event. On an event of small probability $\bar\beta$, a single risk takes an extreme value above a threshold of order $n$ while the remaining risks sit close to their individual $\VaR_\alpha$ values, and the extra excess of the large risk compensates their combined shortfall. On the complementary event of probability $1-\bar\beta$, the shifted truncated excesses must sum to a constant $y$ of order $n$, even though individual terms can still be as large as $y$. We peel off single moderately large excesses exceeding $\delta n$ (for a small constant $\delta>0$) via an explicit conditional coupling, and apply our linear joint-mixability lemma (Lemma~\ref{lem:mix}) to the residual marginals supported on $[0,\delta n]$. Section~\ref{sec:lemmas} develops the three coupling lemmas and proves Theorem~\ref{thm:bounded}; Section~\ref{sec:proof} carries out the proof of Theorem~\ref{thm:main}. Figure~\ref{fig:scheme} summarizes the logical dependencies.
 
 \begin{figure}[ht]
 \centering
 \begin{tikzpicture}[>=Stealth, font=\small,
   box/.style={draw, rounded corners=2pt, align=center, inner sep=4pt, minimum height=8mm}]
-\node[box] (co) at (0,1) {Lemma~\ref{lem:range}\\ sums with a small range};
-\node[box] (mix) at (4.6,1) {Lemma~\ref{lem:mix}\\ constant sums};
-\node[box] (up) at (4.6,-0.5) {Lemma~\ref{lem:upper}\\ upper bound};
+\node[box] (co) at (0,1) {Lemma~\ref{lem:range}\\ bounded-range sums};
+\node[box] (mix) at (4.6,1) {Lemma~\ref{lem:mix}\\ linear joint mixability};
+\node[box] (up) at (4.6,-0.5) {Lemma~\ref{lem:upper}\\ reduction and upper bound};
 \node[box] (bd) at (9.2,1) {Theorem~\ref{thm:bounded}\\ bounded risks};
-\node[box] (main) at (9.2,-0.5) {Theorem~\ref{thm:main}\\ general risks};
+\node[box] (main) at (9.2,-0.5) {Theorem~\ref{thm:main}\\ unbounded risks};
 \draw[->] (co) -- (mix); \draw[->] (mix) -- (bd); \draw[->] (mix) -- (main); \draw[->] (up) -- (main); \draw[->] (up) -- (bd);
 \end{tikzpicture}
-\caption{Structure of the proofs. An arrow means that a statement is used in the proof of the next one.}\label{fig:scheme}
+\caption{Logical dependencies among the coupling lemmas and the main theorems.}\label{fig:scheme}
 \end{figure}
 
-\section{Three lemmas}\label{sec:lemmas}
+\section{Coupling lemmas and linear joint mixability}\label{sec:lemmas}
+
+This section establishes the three coupling tools that underpin both main theorems. Lemma~\ref{lem:upper} reduces worst-case $\VaR_\alpha$ to maximizing the essential infimum of a coupled sum of tail excesses, proves the convolution upper bound, and characterizes equality. Lemma~\ref{lem:range} uses iterative countermonotonic coupling to keep the range of a sum of arbitrarily many bounded random variables within the length $R$ of a single marginal support. Finally, Lemma~\ref{lem:mix} upgrades this $O(R)$-range coupling to exact joint mixability whenever each marginal contains a uniform core of length $H$ and mass $q$, yielding the linear threshold~\eqref{eq:N} and an immediate proof of Theorem~\ref{thm:bounded}.
 
 \begin{lemma}\label{lem:upper}
-Let $m(G_1,\dots,G_n)$ be the largest $s$ such that there are $Y_i\sim G_i$ with $Y_1+\dots+Y_n\ge s$ almost surely. Then the largest $\VaR_\alpha(X_1+\dots+X_n)$ is $\sum_ia_i+m(G_1,\dots,G_n)$, and $m(G_1,\dots,G_n)\le f(\beta)$ for every $\beta$.
+Let $m(G_1,\dots,G_n)$ denote the largest $s\ge0$ for which there exist $Y_i\sim G_i$ ($i=1,\dots,n$) with $Y_1+\dots+Y_n\ge s$ almost surely. Then
+\[
+\max\,\VaR_\alpha(X_1+\dots+X_n)=\sum_{i=1}^na_i+m(G_1,\dots,G_n),
+\]
+and $m(G_1,\dots,G_n)\le f(\boldsymbol{\beta})$ for every $\boldsymbol{\beta}\in\Delta_n^\circ$. Moreover, if $Y_i\sim G_i$ satisfy $\sum_{i=1}^nY_i\ge f(\boldsymbol{\beta})$ almost surely for some $\boldsymbol{\beta}\in\Delta_n^\circ$, then (possibly on an enlarged probability space) there exists an event $D$ of probability $\bar\beta$ such that on $D^c$, $\sum_{i=1}^nY_i=f(\boldsymbol{\beta})$ almost surely and the conditional distribution of each $Y_i$ given $D^c$ coincides with the law of $Q_i(U_i)$ for $U_i\sim U(\oointerval{\bar\beta-\beta_i}{1-\beta_i})$.
 \end{lemma}
 
 \begin{proof}
-Both statements are known~\cite{BJW2014,BLLW2025}; we give the short proof. The set of couplings is compact, so the largest $s$ exists. Given such $Y_i$, let $X_i=a_i+Y_i$ on an event of probability $1-\alpha$, and let $X_i\le a_i$ have the remaining part of $F_i$ outside. Then $\PP(\sum X_i<\sum a_i+s)\le\alpha$, so that $\VaR_\alpha(\sum X_i)\ge\sum a_i+s$. Conversely, let $t\defeq\VaR_\alpha(\sum X_i)$. Then $\PP(\sum X_i<t)\le\alpha$, and we can choose an event $D\subset\{\sum X_i\ge t\}$ with probability $1-\alpha$. The conditional distribution of $X_i$ given $D$ is stochastically smaller than that of $a_i+Y_i$ with $Y_i\sim G_i$. So there are $Y_i\sim G_i$ with $\sum(a_i+Y_i)\ge t$.
+The first two assertions are due to~\cite{BJW2014,BLLW2025}; we include the short proof together with the equality characterization. The set of couplings with fixed marginals $G_1,\dots,G_n$ is tight, hence weakly compact. Since $\{\sum_{i=1}^ny_i\ge s-\gamma\}$ is closed for every $\gamma>0$, the Portmanteau theorem shows that the supremum $m(G_1,\dots,G_n)$ is attained.
 
-Let $Y_i=Q_i(V_i)$ with $V_i$ uniformly distributed on $\oointerval01$, and let $\sum Y_i\ge s$. The event $\bigcup_i\{V_i>1-\beta_i\}$ has at most the probability $\bar\beta$. Let $D$ be an event with probability $\bar\beta$ that contains it. Outside $D$ the variable $V_i$ is smaller than $1-\beta_i$, and it takes values in a set of measure $1-\bar\beta$. Hence $(1-\bar\beta)\,s\le\sum_i\EE[Y_i;D^c]\le\sum_i\int_{\bar\beta-\beta_i}^{1-\beta_i}Q_i(v)\,dv$. Equality holds only if $\sum Y_i=s$ outside $D$ and if $V_i$ has the range $\oointerval{\bar\beta-\beta_i}{1-\beta_i}$ there.
+Given $Y_i\sim G_i$ with $\sum_{i=1}^nY_i\ge s$ almost surely, let $D_0$ be an independent event of probability $1-\alpha$. Set $X_i\defeq a_i+Y_i$ on $D_0$, and on $D_0^c$ draw $X_i$ from the lower truncated distribution $F_i^-(B)\defeq\alpha^{-1}\big(F_i(B\cap\ocinterval{-\infty}{a_i})-(1-\alpha)G_i(\{0\})\ind{a_i\in B}\big)$, which is a valid probability measure since $F_i(\{a_i\})-(1-\alpha)G_i(\{0\})=\alpha-\PP(X_i<a_i)\ge0$. Then $X_i\sim F_i$ and $\PP(\sum_{i=1}^nX_i<\sum_{i=1}^na_i+s)\le\PP(D_0^c)=\alpha$, whence $\VaR_\alpha(\sum_{i=1}^nX_i)\ge\sum_{i=1}^na_i+s$. Conversely, for any coupling $(X_1,\dots,X_n)$ of $F_1,\dots,F_n$, let $t\defeq\VaR_\alpha(\sum_{i=1}^nX_i)$. Then $\PP(\sum_{i=1}^nX_i<t)\le\alpha$, so (enlarging the probability space if necessary) we may choose an event $D\subset\{\sum_{i=1}^nX_i\ge t\}$ with $\PP(D)=1-\alpha$. For every $x\ge0$,
+\[
+\PP(X_i>a_i+x\mid D)\le\frac{\PP(X_i>a_i+x)}{1-\alpha}=\overline G_i(x),
+\]
+so the conditional law of $X_i$ given $D$ is stochastically dominated by the law of $a_i+Y_i$ with $Y_i\sim G_i$. Applying a coordinatewise monotone coupling via Markov kernels conditionally on $(X_1,\dots,X_n)$ yields $Y_i\sim G_i$ with $a_i+Y_i\ge X_i$ almost surely for all $i$, hence $\sum_{i=1}^n(a_i+Y_i)\ge t$ almost surely.
+
+For the upper bound, let $Y_i\sim G_i$ satisfy $\sum_{i=1}^nY_i\ge s$ almost surely. By the distributional transform (enlarging the space if needed), write $Y_i=Q_i(V_i)$ with $V_i\sim U(\oointerval01)$. The event $\bigcup_{i=1}^n\{V_i>1-\beta_i\}$ has probability at most $\bar\beta<1$, so it is contained in some event $D$ of probability $\bar\beta$. Outside $D$, we have $V_i\le1-\beta_i$ almost surely; hence the sub-probability measure $\mu_i(B)\defeq\PP(V_i\in B,\,D^c)$ is supported on $\oointerval0{1-\beta_i}$, has total mass $1-\bar\beta$, and admits a Lebesgue density $\rho_i\defeq d\mu_i/dv\in[0,1]$. Setting $q_i\defeq Q_i(\bar\beta-\beta_i)$ and using $\int_0^{1-\beta_i}\rho_i(v)\,dv=1-\bar\beta$, we obtain the identity
+\[
+\int_{\bar\beta-\beta_i}^{1-\beta_i}Q_i(v)\,dv-\EE[Y_i\ind{D^c}]
+=\int_{\bar\beta-\beta_i}^{1-\beta_i}\big(Q_i(v)-q_i\big)\big(1-\rho_i(v)\big)\,dv
++\int_0^{\bar\beta-\beta_i}\big(q_i-Q_i(v)\big)\rho_i(v)\,dv\ge0,
+\]
+since $Q_i$ is nondecreasing. Summing over $i$ gives
+\[
+(1-\bar\beta)\,s\le\sum_{i=1}^n\EE[Y_i\ind{D^c}]\le\sum_{i=1}^n\int_{\bar\beta-\beta_i}^{1-\beta_i}Q_i(v)\,dv=(1-\bar\beta)\,f(\boldsymbol{\beta}),
+\]
+proving $s\le f(\boldsymbol{\beta})$. Equality $s=f(\boldsymbol{\beta})$ forces $\sum_{i=1}^nY_i=f(\boldsymbol{\beta})$ almost surely on $D^c$ and both nonnegative integrals above to vanish for every $i$: thus $\rho_i=1$ almost everywhere where $Q_i>q_i$ on $\oointerval0{1-\beta_i}$, $\rho_i=0$ almost everywhere where $Q_i<q_i$, and the remaining mass lies on $\{Q_i=q_i\}$. Pushing $\mu_i/(1-\bar\beta)$ forward by $Q_i$ therefore reproduces the law of $Q_i(U_i)$ with $U_i\sim U(\oointerval{\bar\beta-\beta_i}{1-\beta_i})$.
 \end{proof}
 
 \begin{lemma}\label{lem:range}
-Let $P_1,\dots,P_k$ be distributions on intervals of length $R$. There are $X_i\sim P_i$ such that the range of $X_1+\dots+X_k$ is contained in an interval of length $R$. In particular $|\sum X_i-\EE[\sum X_i]|\le R$.
+Let $P_1,\dots,P_k$ be probability distributions, each supported on an interval of length $R$. Then there exist random variables $X_i\sim P_i$ ($i=1,\dots,k$) such that the range of $X_1+\dots+X_k$ is contained in an interval of length $R$. In particular, $\big|\sum_{i=1}^kX_i-\EE[\sum_{i=1}^kX_i]\big|\le R$ almost surely.
 \end{lemma}
 
 \begin{proof}
-We use induction on $k$. Let $S$ be the sum of $k-1$ variables with this property. We couple the variables such that $S=\varphi(V)$ with a nonincreasing function $\varphi$ and $X_k=\psi(V)$ with a nondecreasing function $\psi$ of the same uniform variable $V$. For $v<v'$ the difference $(\varphi+\psi)(v')-(\varphi+\psi)(v)$ is the difference of $\psi(v')-\psi(v)\in[0,R]$ and $\varphi(v)-\varphi(v')\in[0,R]$. So its absolute value is at most $R$.
+We proceed by induction on $k$, the case $k=1$ being immediate. For $k\ge2$, assume that $X_1,\dots,X_{k-1}$ are coupled so that their sum $S\defeq X_1+\dots+X_{k-1}$ takes values in an interval of length $R$. Represent $S$ and $X_k$ countermonotonically via the same $V\sim U(\oointerval01)$: let $\varphi$ be a nonincreasing function on $\oointerval01$ with $\varphi(V)\sim S$ and range in an interval of length $R$, let $\psi$ be a nondecreasing function on $\oointerval01$ with $\psi(V)\sim P_k$ and range in an interval of length $R$, and lift $(X_1,\dots,X_{k-1})$ conditionally given $S=\varphi(V)$. For any $0<v<v'<1$,
+\[
+(\varphi+\psi)(v')-(\varphi+\psi)(v)=\big(\psi(v')-\psi(v)\big)-\big(\varphi(v)-\varphi(v')\big)
+\]
+is the difference of two numbers in $[0,R]$, so $|(\varphi+\psi)(v')-(\varphi+\psi)(v)|\le R$. Hence $S+X_k=(\varphi+\psi)(V)$ lies almost surely in a closed interval of length $R$, and therefore differs from its mean by at most $R$ almost surely.
 \end{proof}
 
 \begin{lemma}\label{lem:mix}
-Let $0<H\le R$ and $0<q\le1$. Let $P_1,\dots,P_n$ be distributions on $[0,R]$, and let $P_i\ge q\,U(J_i)$ for the uniform distribution $U(J_i)$ on an interval $J_i\subset[0,R]$ of length $H$. If $n$ satisfies~\eqref{eq:N}, then there are $X_i\sim P_i$ with a constant sum.
+Let $0<H\le R$ and $0<q\le1$. Let $P_1,\dots,P_n$ be probability distributions supported on $[0,R]$ such that $P_i\ge q\,U(J_i)$ for an interval $J_i\subset[0,R]$ of length $H$ for every $i=1,\dots,n$. If $n$ satisfies~\eqref{eq:N}, then $P_1,\dots,P_n$ are jointly mixable.
 \end{lemma}
 
+Before giving the proof, we outline the geometric idea behind it. Each marginal $P_i$ is split into a small fraction $\pi$ of a fixed triangular-trapezoidal kernel $D_0^{(i)}$ supported on $J_i$ plus a residual law $P_i^\circ$ on $[0,R]$. The kernel belongs to a one-parameter family $\{D_t\}$ of affine nonincreasing densities on $[0,H]$ with two crucial properties: (i) because their densities are nonincreasing, Wang and Wang~\cite{WangWang2016} guarantee that any $\ell\ge3$ of them are jointly mixable; and (ii) because $D_t$ is affine in $t$, its mean shifts linearly by $t$ while mixing $D_T$ over any zero-mean random shift $T$ recovers $D_0$ exactly. Partitioning $\ell b$ indices into $\ell$ blocks sorted by the shifted means of $P_i^\circ$ and selecting one random index $j_r$ per block ensures that the block-selection discrepancies telescope to at most $2R$; combined with an $O(R)$-range coupling of the remaining $n-\ell$ variables via Lemma~\ref{lem:range}, the total discrepancy of at most $3R$ can be absorbed by $\ell=O(R/H)$ zero-mean shifts $t_r$ of size at most $H/12$, where $t_r$ averages over blocks $r'\ne r$ so that $\EE[t_r\mid j_r=i]=0$.
+
 \begin{proof}
-For $|t|\le H/12$ let $D_t$ be the distribution on $[0,H]$ with the density
+For $|t|\le H/12$, let $D_t$ be the probability distribution on $[0,H]$ with density
 \[
-\frac1H\Big(\frac32-\frac xH\Big)+\frac{12\,t}{H^3}\Big(x-\frac H2\Big).
+d_t(x)\defeq\frac1H\Big(\frac32-\frac xH\Big)+\frac{12\,t}{H^3}\Big(x-\frac H2\Big),\qquad x\in[0,H].
 \]
-The density is affine in $x$ and nonincreasing, since the slope is $-\frac1{H^2}+\frac{12t}{H^3}\le0$, and nonnegative, since its value at $H$ is $\frac1{2H}+\frac{6t}{H^2}\ge0$. The mean is $\frac{5H}{12}+t\in[\frac H3,\frac H2]$. By the theorem of Wang and Wang~\cite{WangWang2016}, distributions with nonincreasing densities on $[0,H]$ and means $\mu_1,\dots,\mu_l$ are jointly mixable if $H\le\sum\mu_r\le(l-1)H$. So $D_{t_1},\dots,D_{t_l}$ are jointly mixable for $l\ge3$. If $T$ is a random variable with values in $[-\frac H{12},\frac H{12}]$ and $\EE[T]=0$, then the mixture of the $D_T$ is $D_0$. We have $U([0,H])\ge\frac23D_0$.
+This density is affine in $x$, integrates to $1$, is nonincreasing since its slope is $-\frac1{H^2}+\frac{12t}{H^3}\le0$, and is nonnegative since $d_t(H)=\frac1{2H}+\frac{6t}{H^2}\ge0$. Its mean is $\frac{5H}{12}+t\in[\frac H3,\frac H2]$. By the theorem of Wang and Wang~\cite{WangWang2016}, distributions with nonincreasing densities on $[0,H]$ and means $\mu_1,\dots,\mu_\ell$ are jointly mixable whenever $H\le\sum_{r=1}^\ell\mu_r\le(\ell-1)H$. Consequently, $D_{t_1},\dots,D_{t_\ell}$ are jointly mixable for every $\ell\ge3$ and every choice of $t_1,\dots,t_\ell\in[-H/12,H/12]$. Furthermore, because $d_t(x)$ is affine in $t$, if $T$ is a random variable taking values in $[-H/12,H/12]$ with $\EE[T]=0$, then $\EE[d_T(x)]=d_0(x)$, so the mixture of $D_T$ is $D_0$. Finally, $d_0(x)\le d_0(0)=\frac3{2H}$ implies $U([0,H])\ge\frac23D_0$.
 
-Let $l\defeq\lceil36R/H\rceil+1$ and $b\defeq\lfloor n/l\rfloor$. By~\eqref{eq:N}, $b\ge\frac3{2q}$ and so $b\ge2$. Let $\pi\defeq1/b\le\frac23q$, and let $D_t^{(i)}$ be the translation of $D_t$ to the interval $J_i$. Then $P_i\ge\pi D_0^{(i)}$. For $i\le lb$ let
+Set $\ell\defeq\lceil36R/H\rceil+1\ge37$ and $b\defeq\lfloor n/\ell\rfloor$. Since $\ell\le\frac{36R}H+2$, condition~\eqref{eq:N} yields $n/\ell\ge\frac3{2q}+1$, hence $b\ge\frac3{2q}$ and in particular $b\ge2$. Define $\pi\defeq1/b\le\frac23q$, and let $D_t^{(i)}$ be the translate of $D_t$ onto $J_i=[u_i,u_i+H]$. Then $P_i\ge q\,U(J_i)\ge\frac23q\,D_0^{(i)}\ge\pi D_0^{(i)}$, so
 \[
-P_i^\circ\defeq\frac{P_i-\pi D_0^{(i)}}{1-\pi},
+P_i^\circ\defeq\frac{P_i-\pi D_0^{(i)}}{1-\pi}
 \]
-let $u_i$ be the left end of $J_i$, and let $\varphi_i$ be the mean of $P_i^\circ$ minus $u_i$. Then $\varphi_i\in[-R,R]$. We divide $\{1,\dots,lb\}$ into $l$ blocks of $b$ indices such that the numbers $\varphi_i$ in every block are not larger than those in the next block. In every block we choose one index $j_r$ with the uniform distribution, independently for different blocks. Let $\bar\varphi_r$ be the mean of the numbers $\varphi_i$ in the block $r$, and let $z_r\defeq\varphi_{j_r}-\bar\varphi_r$. Then $\EE[z_r]=0$, and $\sum_r|z_r|\le2R$ since $|z_r|$ is at most the length of the range in the block $r$.
+is a probability measure on $[0,R]$ for every $i\le\ell b$. Let $\varphi_i\defeq\int x\,P_i^\circ(dx)-u_i$; since both the mean of $P_i^\circ$ and $u_i$ lie in $[0,R]$, we have $\varphi_i\in[-R,R]$.
 
-Given $j_1,\dots,j_l$, we choose $X_i\sim P_i^\circ$ for the other indices $i\le lb$ and $X_i\sim P_i$ for $i>lb$ as in Lemma~\ref{lem:range}. Let $D'$ be the difference of their sum and its conditional mean. Then $|D'|\le R$. Let
+Partition $\{1,\dots,\ell b\}$ into $\ell$ blocks $B_1,\dots,B_\ell$ of size $b$ sorted in nondecreasing order of $\varphi_i$, so that $\max_{i\in B_r}\varphi_i\le\min_{i\in B_{r+1}}\varphi_i$ for $1\le r<\ell$. Independently across blocks, choose one index $j_r\in B_r$ uniformly at random. Let $\bar\varphi_r\defeq b^{-1}\sum_{i\in B_r}\varphi_i$ and $z_r\defeq\varphi_{j_r}-\bar\varphi_r$. Then $\EE[z_r]=0$, and because $|z_r|\le\max_{i\in B_r}\varphi_i-\min_{i\in B_r}\varphi_i$, the block ranges telescope to
 \[
-t_r\defeq\frac1{l-1}\sum_{r'\ne r}z_{r'}-\frac{D'}l,\qquad |t_r|\le\frac{3R}{l-1}\le\frac H{12} .
+\sum_{r=1}^\ell|z_r|\le\max_{i\le\ell b}\varphi_i-\min_{i\le\ell b}\varphi_i\le2R.
 \]
-Given all these variables, we choose $X_{j_1},\dots,X_{j_l}$ with the distributions $D_{t_r}^{(j_r)}$ and with the constant sum $\sum_r(u_{j_r}+\frac{5H}{12}+t_r)$. Since $\sum_rt_r=\sum_rz_r-D'$, the sum of all variables is
+
+Conditioned on $(j_1,\dots,j_\ell)$, apply Lemma~\ref{lem:range} to generate $X_i\sim P_i^\circ$ for $i\in\{1,\dots,\ell b\}\setminus\{j_1,\dots,j_\ell\}$ and $X_i\sim P_i$ for $i>\ell b$. Letting $D'$ denote the deviation of their sum from its conditional mean, we have $\EE[D'\mid j_1,\dots,j_\ell]=0$ and $|D'|\le R$ almost surely. Define
 \[
-\sum_{i\le lb}(\varphi_i+u_i)-\sum_r(\varphi_{j_r}+u_{j_r})+\sum_{i>lb}\int xP_i(dx)+D'+\sum_r\Big(u_{j_r}+\frac{5H}{12}+t_r\Big),
+t_r\defeq\frac1{\ell-1}\sum_{r'\ne r}z_{r'}-\frac{D'}\ell,\qquad r=1,\dots,\ell.
 \]
-and $\varphi_{j_r}-z_r=\bar\varphi_r$. So it is constant. Let $i\le lb$ be in the block $r$. Given $j_r=i$, the variables $z_{r'}$ with $r'\ne r$ have mean $0$, and so has $D'$. Hence $\EE[t_r\mid j_r=i]=0$, and $X_i$ has the conditional distribution $D_0^{(i)}$. Since $\PP(j_r=i)=\pi$, the distribution of $X_i$ is $\pi D_0^{(i)}+(1-\pi)P_i^\circ=P_i$.
+Then $|t_r|\le\frac{2R}{\ell-1}+\frac R\ell\le\frac{3R}{\ell-1}\le\frac H{12}$ and $\sum_{r=1}^\ell t_r=\sum_{r=1}^\ell z_r-D'$. Conditioned on $(j_1,\dots,j_\ell)$ and the variables already constructed, we use the joint mixability of $D_{t_1},\dots,D_{t_\ell}$ (translated to $J_{j_1},\dots,J_{j_\ell}$) to draw $X_{j_r}\sim D_{t_r}^{(j_r)}$ ($r=1,\dots,\ell$) with the deterministic conditional sum $\sum_{r=1}^\ell(u_{j_r}+\frac{5H}{12}+t_r)$. The total sum is then
+\begin{align*}
+\sum_{i=1}^nX_i
+&=\sum_{i\le\ell b}(\varphi_i+u_i)-\sum_{r=1}^\ell(\varphi_{j_r}+u_{j_r})+\sum_{i>\ell b}\int x\,P_i(dx)+D'+\sum_{r=1}^\ell\Big(u_{j_r}+\frac{5H}{12}+t_r\Big)\\
+&=\sum_{i\le\ell b}(\varphi_i+u_i)-\sum_{r=1}^\ell\bar\varphi_r+\sum_{i>\ell b}\int x\,P_i(dx)+\frac{5\ell H}{12},
+\end{align*}
+since $\varphi_{j_r}-z_r=\bar\varphi_r$; thus $\sum_{i=1}^nX_i$ is almost surely constant.
+
+It remains to verify the marginals. For $i>\ell b$, $X_i\sim P_i$ by construction. For $i\in B_r$, we have $X_i\sim P_i^\circ$ conditionally on $\{j_r\ne i\}$ (which has probability $1-\pi$). Conditionally on $\{j_r=i\}$ (which has probability $\pi$), each $z_{r'}$ with $r'\ne r$ is independent of $j_r$ and therefore has zero conditional mean, and $\EE[D'\mid j_r=i]=0$ by the tower property. Hence $\EE[t_r\mid j_r=i]=0$, so the conditional law of $X_i$ given $\{j_r=i\}$ is the mixture $D_0^{(i)}$. Combining both events yields $\mathcal L(X_i)=\pi D_0^{(i)}+(1-\pi)P_i^\circ=P_i$.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:bounded}]
-By Lemma~\ref{lem:mix} there are $Y_i\sim G_i$ whose sum is constant and equal to the sum of the means, that is, to $f(0)$. So $m(G_1,\dots,G_n)=f(0)=\sum_i(\ES_\alpha(X_i)-a_i)$ by Lemma~\ref{lem:upper}.
+By Lemma~\ref{lem:mix}, the tail excess distributions $G_1,\dots,G_n$ are jointly mixable, so there exist $Y_i\sim G_i$ whose sum is almost surely constant and equal to $\sum_{i=1}^n\EE[Y_i]=f(\mathbf{0})$. By Lemma~\ref{lem:upper}, $m(G_1,\dots,G_n)=f(\mathbf{0})=\sum_{i=1}^n(\ES_\alpha(X_i)-a_i)$, and therefore $\max\,\VaR_\alpha(X_1+\dots+X_n)=\sum_{i=1}^n\ES_\alpha(X_i)$.
 \end{proof}
 
 \section{Proof of Theorem~\ref{thm:main}}\label{sec:proof}
 
-By Lemma~\ref{lem:upper} it is sufficient to find for large $n$ a vector $\beta$ and a coupling of $Y_i\sim G_i$ with $\sum Y_i\ge f(\beta)$. Then $\beta$ is a minimum of $f$. In the following \emph{for large $n$} means for all $n\ge N$, where $N$ depends only on $c$, $\eps$, $x_0$, $e_0$, and $\omega$. By (A), $c\eps\le1$. Let
+By Lemma~\ref{lem:upper}, to establish Theorem~\ref{thm:main} it suffices to construct, for all $n\ge N$, a vector $\boldsymbol{\beta}\in\Delta_n^\circ$ (symmetric in case~(I)) and a coupling $Y_i\sim G_i$ satisfying $\sum_{i=1}^nY_i\ge f(\boldsymbol{\beta})$ almost surely: Lemma~\ref{lem:upper} then gives $f(\boldsymbol{\beta})\le m(G_1,\dots,G_n)\le f(\tilde{\boldsymbol{\beta}})$ for every $\tilde{\boldsymbol{\beta}}\in\Delta_n^\circ$, showing simultaneously that $\boldsymbol{\beta}$ minimizes $f$ globally and that~\eqref{eq:main} holds.
+
+The proof unfolds in four steps:
+\begin{enumerate}
+\item \emph{Choice of $\boldsymbol{\beta}$.} Minimize $f$ on the compact set $\{\bar\beta\le\tau\}$ and show that the minimizer lies strictly in the interior ($\bar\beta<\tau$) for large $n$, with target core sum $y\defeq f(\boldsymbol{\beta})-\sum_{i=1}^na_i'\ge\eta n$.
+\item \emph{First-order optimality.} Differentiate $f$ at $\boldsymbol{\beta}$ to locate the upper cutoffs $x_k\ge y+a_k'$, deduce $\bar\beta=O(\omega(\eta n))$, and derive the compensation inequality~\eqref{eq:star} under either~(I) or~(II).
+\item \emph{One extremely large excess.} On disjoint events $A_k$ of probability $\beta_k$, couple the upper tail of $Y_k$ against the lower quantile slices of $Y_j$ ($j\ne k$) so that $Y_k-x_k$ compensates their total shortfall, ensuring $\sum_{i=1}^nY_i\ge f(\boldsymbol{\beta})$.
+\item \emph{Joint mixability of the remaining core.} On $(\bigcup_kA_k)^c$, reduce the problem to finding a constant-sum coupling of the shifted quantile-truncated distributions $K_i$ on $[0,y]$; isolate single excesses in $\ocinterval{\delta n}{y}$ via an explicit conditional coupling, and apply Lemma~\ref{lem:mix} to the residual distributions supported on $[0,\delta n]$.
+\end{enumerate}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Throughout the proof, \emph{for large $n$} means for all $n\ge N$, where $N$ depends only on $c$, $\eps$, $x_0$, $e_0$, and $\omega$. Condition~(A) implies $c\eps\le G_i(\ocinterval0\eps)\le1$. Define the constants
 \[
-\eta\defeq\frac{c\eps^2}4,\qquad\tau\defeq\frac{c^2\eps^2}8\le\frac18,\qquad\delta\defeq\frac{c\eps^2}{1008} .
+\eta\defeq\frac{c\eps^2}4,\qquad\tau\defeq\frac{c^2\eps^2}8\le\frac18,\qquad\delta\defeq\frac{c\eps^2}{1008}.
 \]
-Condition (A) implies $Q_i(v')-Q_i(v)\le(v'-v)/c$ for $0<v<v'<c\eps$ and $Q_i(v)\le v/c$ for $0<v<c\eps$. The mean $m_i$ of $G_i$ satisfies $2\eta\le m_i\le\omega(0)$. By (C), $G_i$ has no atoms above $x_0$, and for $x\ge x_0$
+For $0<v<v'<c\eps$, putting $x\defeq Q_i(v)<\eps$ and $x'\defeq Q_i(v')<\eps$, right-continuity of $G_i([0,\cdot])$ gives $G_i([0,x])\ge v$ while $G_i([0,x'-\gamma])<v'$ for all $\gamma\in\oointerval0{x'-x}$; applying~(A) and letting $\gamma\downarrow0$ yields the Lipschitz bound
+\[
+Q_i(v')-Q_i(v)\le\frac{v'-v}c\quad\text{and}\quad Q_i(v)\le\frac vc\qquad(0<v<v'<c\eps).
+\]
+In particular, $Q_i$ is continuous on $\cointerval0{c\eps}$ with $Q_i(0^+)=0$. By~(A) and~(B), the mean $m_i\defeq\int_0^1Q_i(v)\,dv$ of $G_i$ satisfies
+\[
+2\eta=\frac{c\eps^2}2=c\int_0^\eps w\,dw\le m_i\le\omega(0).
+\]
+By~(C), $G_i$ has no atoms on $\oointerval{x_0}\infty$, and a dyadic decomposition over $\ocinterval{2^jx}{2^{j+1}x}$ together with the monotonicity of $\omega$ gives, for every $x\ge x_0$,
 \begin{equation}\label{eq:tail}
-\overline G_i(x)\le\sum_{j\ge0}\kappa_i(2^jx)\,2^jx\le\sum_{j\ge0}\frac{\omega(x)}{2^jx}=\frac{2\,\omega(x)}x .
+\overline G_i(x)\le\sum_{j=0}^\infty\kappa_i(2^jx)\,2^jx\le\sum_{j=0}^\infty\frac{\omega(x)}{2^jx}=\frac{2\,\omega(x)}x.
 \end{equation}
 
-\paragraph{Step 1: the choice of $\beta$.} Let $\beta$ be a minimum of the continuous function $f$ on the compact set $\{\beta\in[0,1]^n:\bar\beta\le\tau\}$. In case (I) we minimize only over the vectors with $\beta_1=\dots=\beta_n$; all arguments remain valid. We show that $\bar\beta<\tau$ for large $n$. For $\bar\beta\le\tau$ and $A>0$
+\paragraph{Step 1: choice of $\boldsymbol{\beta}$.}
+Since $\tau\le\frac18<1$, the function $f$ is continuous on the compact set $\{\boldsymbol{\beta}\in[0,1]^n:\bar\beta\le\tau\}$. Let $\boldsymbol{\beta}$ minimize $f$ over this set; in case~(I), we minimize only over the symmetric subset $\{\beta_1=\dots=\beta_n\}$, and every argument below applies verbatim. We first show that $\bar\beta<\tau$ for large $n$. For any $\boldsymbol{\beta}$ with $\bar\beta\le\tau$ and any $A>0$, we have $\bar\beta-\beta_i\le\tau\le c\eps/8<c\eps$, so $Q_i(v)\le v/c$ on $\oointerval0{\bar\beta-\beta_i}$, and $Q_i\le A+Q_i\ind{\{Q_i>A\}}$ yields
 \begin{equation}\label{eq:parts}
 \int_0^{\bar\beta-\beta_i}Q_i(v)\,dv\le\frac{\tau^2}{2c}=\frac{\tau c\eps^2}{16},\qquad
-\sum_i\int_{1-\beta_i}^1Q_i(v)\,dv\le\tau A+n\,\omega(A),
+\sum_{i=1}^n\int_{1-\beta_i}^1Q_i(v)\,dv\le\tau A+n\,\omega(A).
 \end{equation}
-since $Q_i\le A+Q_i\ind{\{Q_i>A\}}$. We choose $A$ with $\omega(A)\le\tau c\eps^2/8$. For $\bar\beta=\tau$
+Fix $A>0$ (depending only on $c$, $\eps$, and $\omega$) such that $\omega(A)\le\tau c\eps^2/8$. Whenever $\bar\beta=\tau$, using $m_i\ge c\eps^2/2$ and~\eqref{eq:parts},
 \[
-(1-\tau)\Big(f(\beta)-\sum_im_i\Big)\ge\tau\sum_im_i-\frac{n\tau c\eps^2}{16}-\tau A-\frac{n\tau c\eps^2}8\ge\tau\Big(\frac{5}{16}\,n\,c\eps^2-A\Big),
+(1-\tau)\Big(f(\boldsymbol{\beta})-\sum_{i=1}^nm_i\Big)\ge\tau\sum_{i=1}^nm_i-\frac{n\tau c\eps^2}{16}-\tau A-\frac{n\tau c\eps^2}8\ge\tau\Big(\frac5{16}\,n\,c\eps^2-A\Big),
 \]
-which is positive for large $n$. Since $f(0)=\sum_im_i$, the minimum has $\bar\beta<\tau$. Let $f^*\defeq f(\beta)$ and
+which is strictly positive for large $n$. Because $f(\mathbf{0})=\sum_{i=1}^nm_i$, the minimizer $\boldsymbol{\beta}$ must satisfy $\bar\beta<\tau$.
+
+Set $f^*\defeq f(\boldsymbol{\beta})$ and
 \[
-a_i'\defeq Q_i(\bar\beta-\beta_i)\le\frac{\bar\beta}c\le\frac\eps8,\qquad y\defeq f^*-\sum_ia_i',
+a_i'\defeq Q_i(\bar\beta-\beta_i)\le\frac{\bar\beta}c\le\frac\tau c=\frac{c\eps^2}8\le\frac\eps8,\qquad y\defeq f^*-\sum_{i=1}^na_i'.
 \]
-where $Q_i(0)\defeq0$. The numerator in~\eqref{eq:f} is a lower bound of $f^*$. So by~\eqref{eq:parts} $f^*\ge n\,c\eps^2(\frac12-\frac1{128}-\frac1{64})-\tau A\ge\frac7{16}\,n\,c\eps^2$ for large $n$. By $a_i'\le\tau/c=c\eps^2/8$ we get
+Since $1-\bar\beta\le1$, $f^*$ is bounded below by the numerator of~\eqref{eq:f}. Combining $m_i\ge c\eps^2/2$ with~\eqref{eq:parts} gives $f^*\ge n\,c\eps^2(\frac12-\frac1{128}-\frac1{64})-\tau A\ge\frac7{16}\,n\,c\eps^2$ for large $n$. Subtracting $\sum_{i=1}^na_i'\le\frac18n\,c\eps^2$ yields
 \begin{equation}\label{eq:y}
-y\ge\eta\,n .
+y\ge\eta\,n.
 \end{equation}
 
-\paragraph{Step 2: first-order conditions.} If $\beta_k$ changes, then the numerator in~\eqref{eq:f} has the one-sided derivatives $-Q_k((1-\beta_k)^\mp)-\sum_{i\ne k}a_i'$ to the right and to the left, since $Q_i$ is continuous at $\bar\beta-\beta_i<c\eps$. So the right-hand derivative of $f$ is $(f^*-Q_k((1-\beta_k)^-)-\sum_{i\ne k}a_i')/(1-\bar\beta)\ge0$, and for $\beta_k>0$ the left-hand derivative, with $Q_k((1-\beta_k)^+)$, is at most $0$. Hence
+\paragraph{Step 2: first-order conditions.}
+Because $\bar\beta<\tau$, increasing $\beta_k$ slightly keeps the vector inside $\{\bar\beta\le\tau\}$, and if $\beta_k>0$ decreasing $\beta_k$ slightly does so as well. Since $Q_i$ is continuous at $\bar\beta-\beta_i<c\eps$, the one-sided partial derivatives of the numerator of~\eqref{eq:f} with respect to $\beta_k$ are $-Q_k((1-\beta_k)^-)-\sum_{i\ne k}a_i'$ on the right and $-Q_k((1-\beta_k)^+)-\sum_{i\ne k}a_i'$ on the left. By the quotient rule, the right-hand partial derivative of $f$ at $\boldsymbol{\beta}$ is $(f^*-Q_k((1-\beta_k)^-)-\sum_{i\ne k}a_i')/(1-\bar\beta)\ge0$, while for $\beta_k>0$ the left-hand partial derivative $(f^*-Q_k((1-\beta_k)^+)-\sum_{i\ne k}a_i')/(1-\bar\beta)$ is at most $0$. Hence
 \begin{equation}\label{eq:first}
-Q_k(v)\le y+a_k'\ \text{ for }v<1-\beta_k,\qquad x_k\defeq Q_k((1-\beta_k)^+)\ge y+a_k'\ \text{ if }\beta_k>0 .
+Q_k(v)\le y+a_k'\ \text{ for all }v<1-\beta_k,\qquad x_k\defeq Q_k((1-\beta_k)^+)\ge y+a_k'\ \text{ if }\beta_k>0.
 \end{equation}
-In case (I) the same follows from the derivative with respect to the common value. Let $\beta_k>0$ and $n$ so large that $y>x_0$. By~\eqref{eq:first} and since $G_k$ has no atoms above $x_0$, $\beta_k=\overline G_k(x_k)$. By~\eqref{eq:tail} and~\eqref{eq:y}
-\begin{equation}\label{eq:betabar}
-\bar\beta\le\frac{2n\,\omega(\eta n)}{\eta n}=\frac{2\,\omega(\eta n)}\eta .
-\end{equation}
-Moreover, for large $n$
-\begin{equation}\label{eq:star}
-\frac{\beta_k}{\kappa_k(x_k)}\ge\frac{n\bar\beta}c .
-\end{equation}
-In case (I) this follows from $\beta_k=\bar\beta/n$ and $\kappa_k(x_k)\le\omega(\eta n)/(\eta n)^2$ if $\omega(\eta n)\le c\eta^2$. In case (II) the left-hand side is $e_0$, and $\beta_i=e_0\kappa_i(x_i)\le e_0\,\omega(\eta n)/(\eta n)^2$ for all $i$ with $\beta_i>0$, so that $n\bar\beta\le e_0\,\omega(\eta n)/\eta^2\le e_0c$ under the same condition.
+In case~(I), differentiating $b\mapsto\frac{n}{1-nb}\int_{(n-1)b}^{1-b}Q(v)\,dv$ yields the exact same inequalities~\eqref{eq:first}.
 
-\paragraph{Step 3: one extremely large risk.} Let $A_1,\dots,A_n$ be disjoint events with $\PP(A_k)=\beta_k$, and let $T$ be uniformly distributed on $\oointerval01$ and independent of them. On $A_k$ let
+Now let $n$ be large enough that $\eta n>x_0$. For any $k$ with $\beta_k>0$, we have $x_k\ge y\ge\eta n>x_0$; since $G_k$ has no atoms above $x_0$, $\overline G_k$ is continuous at $x_k$ and thus $\beta_k=\overline G_k(x_k)$. Summing over $k$ via~\eqref{eq:tail} and~\eqref{eq:y} gives
+\begin{equation}\label{eq:betabar}
+\bar\beta\le\frac{2n\,\omega(\eta n)}{\eta n}=\frac{2\,\omega(\eta n)}\eta.
+\end{equation}
+Notice also that $\kappa_k(x_k)>0$ whenever $\beta_k>0$ (otherwise monotonicity of $\kappa_k$ and~\eqref{eq:tail} would force $\overline G_k(x_k)=0$). We claim that for large $n$ and every $k$ with $\beta_k>0$,
+\begin{equation}\label{eq:star}
+\frac{\beta_k}{\kappa_k(x_k)}\ge\frac{n\bar\beta}c.
+\end{equation}
+In case~(I), $\beta_k=\bar\beta/n$ and $\kappa_k(x_k)\le\omega(\eta n)/(\eta n)^2$, so~\eqref{eq:star} holds as soon as $\omega(\eta n)\le c\eta^2$. In case~(II), the left-hand side of~\eqref{eq:star} equals $e_0$, while $\beta_i=e_0\kappa_i(x_i)\le e_0\,\omega(\eta n)/(\eta n)^2$ for every $i$ with $\beta_i>0$; summing over $i$ yields $n\bar\beta\le e_0\,\omega(\eta n)/\eta^2\le e_0c$ under the same condition $\omega(\eta n)\le c\eta^2$.
+
+\paragraph{Step 3: one extremely large risk.}
+Let $A_1,\dots,A_n$ be disjoint events with $\PP(A_k)=\beta_k$ (total probability $\bar\beta<1$), and let $T\sim U(\oointerval01)$ be independent of them. On $A_k$ (for $\beta_k>0$), set
 \[
 Y_k\defeq Q_k(1-\beta_kT),\qquad Y_j\defeq Q_j((\bar\beta-\beta_j)T)\quad(j\ne k).
 \]
-Then on $A_j$ the variable $Y_j$ has the part of $G_j$ that belongs to $v>1-\beta_j$, and on the union of the other $A_k$, whose probability is $\bar\beta-\beta_j$, it has the part that belongs to $v<\bar\beta-\beta_j$. We show $\sum_iY_i\ge f^*$ on $A_k$. Since $\beta_k(1-T)\le G_k(\ocinterval{x_k}{Y_k})\le\kappa_k(x_k)(Y_k-x_k)$, we have by~\eqref{eq:star}
-\[
-Y_k-x_k\ge\frac{n\bar\beta(1-T)}c\ge\sum_{j\ne k}\frac{(\bar\beta-\beta_j)(1-T)}c\ge\sum_{j\ne k}(a_j'-Y_j).
-\]
-So $\sum_iY_i\ge x_k+\sum_{j\ne k}a_j'\ge y+\sum_ja_j'=f^*$.
+For each fixed $j$, on $A_j$ (probability $\beta_j$) the argument $1-\beta_jT$ is uniform on $\oointerval{1-\beta_j}1$, while on $\bigcup_{k\ne j}A_k$ (probability $\bar\beta-\beta_j$) the argument $(\bar\beta-\beta_j)T$ is uniform on $\oointerval0{\bar\beta-\beta_j}$; thus $Y_j$ realizes precisely the outer quantile slices $\oointerval0{\bar\beta-\beta_j}\cup\oointerval{1-\beta_j}1$ on $\bigcup_{k=1}^nA_k$.
 
-\paragraph{Step 4: the rest of the tail.} Let $K_i$ be the distribution of $Q_i(V)-a_i'$ for a uniform variable $V$ on $\oointerval{\bar\beta-\beta_i}{1-\beta_i}$. It remains to find $W_i\sim K_i$ with $\sum_iW_i=y$; then we take $Y_i=a_i'+W_i$ on the complement of $\bigcup A_k$, and $\sum_iY_i=f^*$ there. By~\eqref{eq:first} and by the definition of $f$, the $K_i$ are concentrated on $[0,y]$, and the sum of their means is $f^*-\sum_ia_i'=y$. Since $1-\bar\beta\ge\frac12$, $a_i'\le\frac\eps8$, and $\kappa_i$ is nonincreasing,
+To check that $\sum_{i=1}^nY_i\ge f^*$ on $A_k$, note that $Y_k\ge x_k>x_0$ and $\overline G_k(Y_k)\le\beta_kT$ by definition of $Q_k$, whence $\beta_k(1-T)\le\overline G_k(x_k)-\overline G_k(Y_k)=G_k(\ocinterval{x_k}{Y_k})\le\kappa_k(x_k)(Y_k-x_k)$ by~(C). Combining this with~\eqref{eq:star} and the Lipschitz bound for $Q_j$ on $\cointerval0{c\eps}$ gives
+\[
+Y_k-x_k\ge\frac{\beta_k(1-T)}{\kappa_k(x_k)}\ge\frac{n\bar\beta(1-T)}c\ge\sum_{j\ne k}\frac{(\bar\beta-\beta_j)(1-T)}c\ge\sum_{j\ne k}(a_j'-Y_j).
+\]
+Consequently, $\sum_{i=1}^nY_i\ge x_k+\sum_{j\ne k}a_j'\ge y+\sum_{i=1}^na_i'=f^*$ on $A_k$.
+
+\paragraph{Step 4: the rest of the tail.}
+Let $K_i$ be the distribution of $Q_i(V)-a_i'$ for $V\sim U(\oointerval{\bar\beta-\beta_i}{1-\beta_i})$. It remains to find $W_i\sim K_i$ ($i=1,\dots,n$) with $\sum_{i=1}^nW_i=y$ almost surely: setting $Y_i\defeq a_i'+W_i$ on $(\bigcup_{k=1}^nA_k)^c$ then yields $Y_i\sim G_i$ for all $i$ and $\sum_{i=1}^nY_i=f^*$ on $(\bigcup_{k=1}^nA_k)^c$.
+
+By~\eqref{eq:first} and~\eqref{eq:f}, each $K_i$ is supported on $[0,y]$ and the sum of their means is $f^*-\sum_{i=1}^na_i'=y$. By~\eqref{eq:betabar}, for large $n$ we have $\bar\beta<\frac38c\eps$; since $G_i(\ocinterval{5\eps/8}\eps)\ge\frac38c\eps>\beta_i$ and $a_i'\le\eps/8$, it follows that $a_i'+x'\le\frac58\eps<Q_i((1-\beta_i)^-)$ for every $0\le x<x'\le\eps/2$. Using $1-\bar\beta\ge\frac12$, $a_i'\ge0$, and the monotonicity of $\kappa_i$, we deduce from~(A), (B), and~(C) that
 \begin{equation}\label{eq:K}
-K_i(\ocinterval{x}{x'})\ge c(x'-x)\ \text{ for }0\le x<x'\le\tfrac\eps2,\qquad
+K_i(\ocinterval{x}{x'})\ge c\,(x'-x)\ \text{ for }0\le x<x'\le\tfrac\eps2,\qquad
 K_i(\ocinterval{x}{x'})\le2\kappa_i(x)(x'-x)\ \text{ for }x_0\le x<x',
 \end{equation}
-$\int_{\ocinterval x\infty}w\,K_i(dw)\le2\omega(x)$, and the mean of $K_i$ is at most $M\defeq2\omega(0)$.
+together with $\int_{\oointerval x\infty}w\,K_i(dw)\le2\omega(x)$ for all $x\ge0$; in particular, the mean of each $K_i$ is at most $M\defeq2\omega(0)$.
 
-Let $L\defeq\delta n$; then $L<y$. Let $\lambda_i\defeq K_i(\ocinterval Ly)$ and $\Lambda\defeq\sum_i\lambda_i$. By~\eqref{eq:tail}, for large $n$,
+Set $L\defeq\delta n$, so that $x_0\le L<\eta n\le y$ for large $n$. Let $\lambda_i\defeq K_i(\ocinterval Ly)$ and $\Lambda\defeq\sum_{i=1}^n\lambda_i$. Since $\lambda_i\le2\overline G_i(L)$, inequality~\eqref{eq:tail} yields, for large $n$,
 \begin{equation}\label{eq:Lambda}
-\Lambda\le2n\cdot\frac{2\,\omega(L)}L=\frac{4\,\omega(\delta n)}\delta .
+\Lambda\le2n\cdot\frac{2\,\omega(L)}L=\frac{4\,\omega(\delta n)}\delta,
 \end{equation}
+which tends to $0$ as $n\to\infty$. In particular $\Lambda<1$ for large $n$.
 
-\emph{One large variable.} Let $E_1,\dots,E_n$ be disjoint events with $\PP(E_i)=\lambda_i$. On $E_i$ let $W_i$ have the conditional distribution of $K_i$ on $\ocinterval Ly$. Given $W_i$, let $z\defeq y-W_i\in\cointerval0{y-L}$. We choose the other $W_j$ with the sum $z$ as follows; for $z=0$ they are $0$, which has the probability $0$.
-
-(i) If $0<z\le(n-1)\eps/3$, let all $W_j$, $j\ne i$, be uniformly distributed on $\big[\frac z{2(n-1)},\frac{3z}{2(n-1)}\big]\subset[0,\frac\eps2]$ with the sum $z$. This is possible for $n\ge3$, since identical uniform distributions are jointly mixable~\cite{RU2002}.
-
-(ii) Let $z>(n-1)\eps/3$. We fix $\rho\ge\eps$, depending only on the constants and $\omega$, with $2\omega(\rho)\le\frac\delta2$ and $\rho\ge2M$. Let $K_j^\rho$ be the conditional distribution of $K_j$ on $[0,\rho]$. By Markov's inequality $K_j([0,\rho])\ge\frac12$. For large $n$
+\emph{Isolating a single excess in $\ocinterval Ly$.} Let $E_1,\dots,E_n$ be disjoint events with $\PP(E_i)=\lambda_i$. On $E_i$ (when $\lambda_i>0$), let $W_i$ follow the conditional distribution of $K_i$ on $\ocinterval Ly$, and put $z\defeq y-W_i\in\cointerval0{y-L}$. Since $K_i$ has no atom at $y>L\ge x_0$ by~\eqref{eq:K}, $\PP(z=0\mid E_i)=0$. Conditionally on $W_i$, we construct the remaining variables $W_j$ ($j\ne i$) with constant sum $z$ according to two regimes:
+\begin{enumerate}
+\item[(i)] \emph{Small remaining sum ($0<z\le(n-1)\eps/3$).} Draw $W_j$ ($j\ne i$) with common marginal $U\big(\big[\frac z{2(n-1)},\frac{3z}{2(n-1)}\big]\big)\subset[0,\frac\eps2]$ and constant sum $z$. This is possible for $n\ge3$, because identical uniform distributions are completely mixable~\cite{RU2002}.
+\item[(ii)] \emph{Moderate remaining sum ($z>(n-1)\eps/3$).} Fix a constant $\rho\ge\max(\eps,2M)$ (depending only on $c$, $\eps$, and $\omega$) such that $2\omega(\rho)\le\delta/2$. Let $K_j^\rho$ be the conditional distribution of $K_j$ on $[0,\rho]$. By Markov's inequality, $K_j([0,\rho])\ge1-M/\rho\ge\frac12$. For $n\ge2M/\delta$,
 \[
-\sum_{j\ne i}\int wK_j^\rho(dw)\ge y-M-2n\,\omega(\rho)\ge y-M-\frac{\delta n}2\ge y-L>z .
+\sum_{j\ne i}\int_0^\rho w\,K_j^\rho(dw)\ge\sum_{j\ne i}\int_0^\rho w\,K_j(dw)\ge y-M-2n\,\omega(\rho)\ge y-M-\frac{\delta n}2\ge y-L>z.
 \]
-For $0\le p\le1$ let $P_j\defeq(1-p)\,U([0,\frac\eps2])+p\,K_j^\rho$. The sum of the means over $j\ne i$ is affine in $p$; it is $(n-1)\frac\eps4<z$ for $p=0$ and larger than $z$ for $p=1$. So there is a $p$ for which it is $z$. The density of $P_j$ on $[0,\frac\eps2]$ is at least $c$, since $c\le\frac1\eps$. For large $n$ Lemma~\ref{lem:mix} with $R=\rho$, $H=\frac\eps2$, and $q=\frac{c\eps}2$ gives $W_j\sim P_j$, $j\ne i$, with the constant sum $z$. The construction in this lemma depends measurably on $p$ and so on $z$.
+For $p\in[0,1]$, define $P_j(p)\defeq(1-p)\,U([0,\frac\eps2])+p\,K_j^\rho$. The sum of the means of $P_j(p)$ over $j\ne i$ is affine in $p$; it equals $(n-1)\frac\eps4<z$ at $p=0$ and exceeds $z$ at $p=1$. Hence there is a unique $p=p(z)\in\oointerval01$ (depending continuously on $z$) for which this sum equals $z$. Because $c\le1/\eps<2/\eps$ and $K_j^\rho\ge K_j(\,\cdot\cap[0,\rho])$, each $P_j(p)$ is supported on $[0,\rho]$ and satisfies $P_j(p)\ge\frac{c\eps}2\,U([0,\frac\eps2])$ by~\eqref{eq:K}. For large $n$, Lemma~\ref{lem:mix} applied to the $n-1$ distributions $P_j(p)$ ($j\ne i$) with $R=\rho$, $H=\frac\eps2$, and $q=\frac{c\eps}2$ yields $W_j\sim P_j(p)$ ($j\ne i$) with constant sum $z$, and the construction depends measurably on $p(z)$ and hence on $z$.
+\end{enumerate}
 
-\emph{The remaining distributions.} Let $C_j(B)\defeq\PP(W_j\in B,\ \bigcup_{i\ne j}E_i)$. In case (i) the density of $W_j$ at $w$ is $\frac{n-1}z$ if $\frac23(n-1)w\le z\le2(n-1)w$, and otherwise $0$. By~\eqref{eq:K} the distribution of $z$ on $E_i$ has at most the density $2\kappa_i(L)\le2\,\omega(L)/L^2$. So the contribution of (i) to the density of $C_j$ is at most
+\emph{Coupling the residual core on $[0,L]$.} Define the sub-probability measure $C_j(B)\defeq\PP\big(W_j\in B,\,\bigcup_{i\ne j}E_i\big)$. For large $n$, $L=\delta n\ge\rho$, so $C_j$ is supported on $[0,L]$ and has total mass $\Lambda-\lambda_j$. In regime~(i), given $z$, each $W_j$ has density $\frac{n-1}z$ on $\big[\frac z{2(n-1)},\frac{3z}{2(n-1)}\big]\subset[0,\frac\eps2]$; equivalently, at a fixed $w\in\oointerval0{\eps/2}$, $z$ ranges over $[\frac23(n-1)w,2(n-1)w]$. By~\eqref{eq:K}, the sub-distribution of $z=y-W_i$ on $E_i$ has density bounded above by $2\kappa_i(L)\le2\,\omega(L)/L^2$. Summing over $i\ne j$, the contribution of regime~(i) to the density of $C_j$ on $[0,\frac\eps2]$ is at most
 \[
-n\cdot\frac{2\,\omega(L)}{L^2}\int_{\frac23(n-1)w}^{2(n-1)w}\frac{n-1}z\,dz\le\frac{2\log3}{\delta^2}\,\omega(\delta n)\le\frac{3\,\omega(\delta n)}{\delta^2}
+n\cdot\frac{2\,\omega(L)}{L^2}\int_{\frac23(n-1)w}^{2(n-1)w}\frac{n-1}z\,dz
+=\frac{2n(n-1)\log3}{\delta^2n^2}\,\omega(\delta n)\le\frac{3\,\omega(\delta n)}{\delta^2}.
 \]
-on $[0,\frac\eps2]$. The contribution of (ii) is at most $\Lambda\big(U([0,\frac\eps2])+2K_j\big)$. So the measure $K_j^\circ\defeq K_j(\,\cdot\cap[0,L])-C_j$ satisfies on $[0,L]$
+In regime~(ii), $P_j(p)\le U([0,\frac\eps2])+2K_j$ because $K_j([0,\rho])\ge\frac12$, so integrating over $\bigcup_{i\ne j}E_i$ contributes at most $\Lambda\big(U([0,\frac\eps2])+2K_j\big)$ to $C_j$. Consequently, the measure $K_j^\circ\defeq K_j(\,\cdot\cap[0,L])-C_j$ on $[0,L]$ satisfies
 \begin{equation}\label{eq:rest}
 K_j^\circ\ge(1-2\Lambda)K_j-\Big(\frac{3\,\omega(\delta n)}{\delta^2}+\frac{2\Lambda}\eps\Big)\ind{[0,\eps/2]}(w)\,dw\ge\frac12K_j
 \end{equation}
-for large $n$, since $K_j\ge c\,dw$ on $[0,\frac\eps2]$ and since $\Lambda$ and $\omega(\delta n)$ tend to $0$. The total mass of $K_j^\circ$ is $(1-\lambda_j)-(\Lambda-\lambda_j)=1-\Lambda$ for all $j$. The sum of the means of $K_1,\dots,K_n$ is $y$, and $\sum_jW_j=y$ on $\bigcup E_i$. So the sum of the means of the distributions $K_j^\circ/(1-\Lambda)$ is $y$, too. They are concentrated on $[0,L]$ and have at least the density $\frac c2$ on $[0,\frac\eps2]$. We apply Lemma~\ref{lem:mix} with $R=L=\delta n$, $H=\frac\eps2$, and $q=\frac{c\eps}4$. Condition~\eqref{eq:N} is satisfied for large $n$, since
-\[
-\Big(\frac{72\,\delta n}\eps+2\Big)\Big(\frac6{c\eps}+1\Big)\le\Big(\frac{72\,\delta n}\eps+2\Big)\frac7{c\eps}=\frac n2+\frac{14}{c\eps} .
-\]
-So on the complement of $\bigcup E_i$ we can choose the $W_j$ with the distributions $K_j^\circ/(1-\Lambda)$ and the sum $y$. Then $W_j\sim K_j$ for all $j$, and $\sum_jW_j=y$.
+for large $n$, since $K_j\ge c\,dw$ on $[0,\frac\eps2]$ while $\Lambda$ and $\omega(\delta n)$ vanish as $n\to\infty$.
 
-By Steps 3 and 4 there are $Y_i\sim G_i$ with $\sum_iY_i\ge f^*$. This proves the theorem.\qed
+In particular, $K_j^\circ$ is a nonnegative measure on $[0,L]$ of total mass $(1-\lambda_j)-(\Lambda-\lambda_j)=1-\Lambda$. Set $\widetilde K_j\defeq K_j^\circ/(1-\Lambda)$. Since $K_j=K_j(\,\cdot\cap\ocinterval Ly)+C_j+(1-\Lambda)\widetilde K_j$ and the first two terms form the sub-distribution of $W_j$ on $\bigcup_{i=1}^nE_i$ (where $\sum_{j=1}^nW_j=y$ and $\PP(\bigcup_{i=1}^nE_i)=\Lambda$), the sum of the means of $\widetilde K_1,\dots,\widetilde K_n$ equals
+\[
+\frac1{1-\Lambda}\Big(y-\EE\Big[\Big(\sum_{j=1}^nW_j\Big)\ind{\bigcup_{i=1}^nE_i}\Big]\Big)=y.
+\]
+Moreover, each $\widetilde K_j$ is supported on $[0,L]$ and satisfies $\widetilde K_j\ge K_j^\circ\ge\frac12K_j\ge\frac{c\eps}4\,U([0,\frac\eps2])$. We now apply Lemma~\ref{lem:mix} to $\widetilde K_1,\dots,\widetilde K_n$ with $R=L=\delta n$, $H=\frac\eps2$, and $q=\frac{c\eps}4$. Using $c\eps\le1$ and $\delta=c\eps^2/1008$, the threshold~\eqref{eq:N} reads
+\[
+\Big(\frac{72\,\delta n}\eps+2\Big)\Big(\frac6{c\eps}+1\Big)\le\Big(\frac{72\,\delta n}\eps+2\Big)\frac7{c\eps}=\frac n2+\frac{14}{c\eps},
+\]
+which is at most $n$ for all $n\ge28/(c\eps)$. Thus Lemma~\ref{lem:mix} provides, on $(\bigcup_{i=1}^nE_i)^c$, random variables $W_j\sim\widetilde K_j$ ($j=1,\dots,n$) whose sum is almost surely constant and equal to $y$. Together with the construction on $\bigcup_{i=1}^nE_i$, this yields $W_j\sim K_j$ for all $j$ and $\sum_{j=1}^nW_j=y$ almost surely.
+
+Combining Steps~3 and~4 produces $Y_i\sim G_i$ with $\sum_{i=1}^nY_i\ge f^*$ almost surely, completing the proof.
+\end{proof}
 
 \section*{Declarations}
 
