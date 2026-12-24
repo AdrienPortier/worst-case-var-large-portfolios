@@ -7,6 +7,18 @@
 
 The distributions of the single risks of a portfolio can often be estimated, but their dependence much less. The largest Value-at-Risk of the sum over all dependence structures is then a standard measure of model uncertainty. Blanchet, Lam, Liu, and Wang (2025) gave an explicit upper bound for it, the convolution bound, and proved that it is attained when the densities in the tails are decreasing. Tails of real portfolios need not be decreasing: a catastrophe risk with a typical claim size has a peak. The [manuscript](paper/worst-case-var-large-portfolios.pdf) shows that for large portfolios the bound is attained without any condition on the shape of the densities. This repository contains the [LaTeX source](paper/worst-case-var-large-portfolios.tex) and the scripts that check the construction and compute the figure.
 
+## The question in one picture
+
+An insurer or a bank holds $n$ risks $X_1,\dots,X_n$, for instance the yearly losses of $n$ lines of business. The Value-at-Risk at level $\alpha$, written $\mathrm{VaR}_\alpha$, is the loss that is exceeded with probability at most $1-\alpha$; the European insurance rules (Solvency II) use $\alpha=0.995$. The distribution of each risk can be estimated from its own loss history. How the risks move together in bad years can hardly be estimated, because such years are rare. A prudent capital requirement therefore takes the largest Value-at-Risk of the total $X_1+\dots+X_n$ over all joint distributions that have the given individual distributions.
+
+Panels (a) and (b) below show this for two risks, each uniformly distributed on $[0,1]$, at $\alpha=0.9$. If the two risks move together, the total is $2X_1$ and its Value-at-Risk is $1.8$. A different dependence pairs the bad scenarios of one risk with moderately bad scenarios of the other, so that in the worst $10\\%$ of scenarios the total is always $1.9$. The Value-at-Risk of the total is then $1.9$, the largest value possible. The general recipe follows the same idea: make the sum of the risks as constant as possible in the tail.
+
+Blanchet, Lam, Liu, and Wang (2025) proved an explicit upper bound for the worst Value-at-Risk, valid for any individual distributions. It is the sum of the individual Values-at-Risk plus the minimum of an explicit function $f$ of the tail quantile functions (definition (1.1) of the manuscript). Whether the bound is attained was known only when the tail densities are decreasing. Panel (c) shows the shapes covered here.
+
+![Worst-case dependence for two uniform risks, and the shapes of tail densities covered by the theorem](assets/worst-case-dependence.png)
+
+> Made for this page. (a) Two risks uniform on $[0,1]$ that are equal: the Value-at-Risk at level $0.9$ of their sum is $1.8$. (b) The same two risks coupled so that their sum is $1.9$ on the worst $10\\%$ of scenarios (thick segment) and $0.9$ otherwise (thin segment): the Value-at-Risk of the sum is $1.9$. (c) Three illustrative densities of the excess of a risk over its own Value-at-Risk, not taken from data. The bound was known to be attained for the decreasing one. The theorem below covers the one with a peak for every large portfolio. The one with a gap just above the Value-at-Risk violates the main assumption, and for such tails the bound can fail.
+
 ## Results
 
 **Large portfolios (Theorem 1.1).** Suppose that the density of each risk is bounded below directly above its Value-at-Risk, that the tails have a uniformly small mean far out, and that their densities decay faster than $x^{-2}$ in a uniform way. If the risks have different distributions, their hazard rates must also be bounded far out. Between these two regions the distributions are arbitrary: several modes, gaps, and atoms are allowed. Then there is a number $N$, which depends only on the constants of these conditions, such that for $n\ge N$
@@ -45,7 +57,7 @@ This figure complements the manuscript. It shows computed values and is not used
 
 ![Worst Value-at-Risk per risk as a function of the number of risks](assets/worst-var-per-risk.png)
 
-> Figure 1 of the manuscript, for identical risks and $a_i=0$. The tail excess is a mixture of an exponential distribution, two sharply peaked gamma distributions with means $3$ and $8$, and a Pareto-type distribution with infinite variance. The curve is the worst Value-at-Risk per risk given by Theorem 1.1, and the dots are the best dependence found by the rearrangement algorithm of Embrechts, Puccetti, and Rüschendorf. For $4$ and $5$ risks the dots stay below the curve, by $0.5\%$ and $1.2\%$. From $6$ to $100$ risks the gap is at most $0.06\%$, and it shrinks with a finer grid. The sum of the Expected Shortfalls (dashed) is a poor approximation for a few risks: it is $9\%$ too large for $6$ risks and still $2\%$ too large for $100$.
+> Figure 1 of the manuscript, for identical risks and $a_i=0$. The tail excess is a mixture of an exponential distribution, two sharply peaked gamma distributions with means $3$ and $8$, and a Pareto-type distribution with infinite variance. The curve is the worst Value-at-Risk per risk given by Theorem 1.1, and the dots are the best dependence found by the rearrangement algorithm of Embrechts, Puccetti, and Rüschendorf. For $4$ and $5$ risks the dots stay below the curve, by $0.5\\%$ and $1.2\\%$. From $6$ to $100$ risks the gap is at most $0.06\\%$, and it shrinks with a finer grid. The sum of the Expected Shortfalls (dashed) is a poor approximation for a few risks: it is $9\\%$ too large for $6$ risks and still $2\\%$ too large for $100$.
 
 ## Reproduce the checks
 
@@ -53,12 +65,14 @@ This figure complements the manuscript. It shows computed values and is not used
 | :--- | :--- |
 | [`check_var.py`](verification/check_var.py) | Checks the densities and the coupling used in the proof for random distributions, and compares the bound with the rearrangement algorithm. |
 | [`make_figure.py`](verification/make_figure.py) | Computes the values of Figure 1 and prints their TikZ code. |
+| [`concept_figure.py`](verification/concept_figure.py) | Draws the figure of this page with Matplotlib and LaTeX. |
 
 ```sh
 cd verification
 python -m pip install -r requirements.txt
 python check_var.py
 python make_figure.py
+python concept_figure.py
 ```
 
 The checks run in about fifteen seconds.
