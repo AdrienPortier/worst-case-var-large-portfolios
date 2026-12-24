@@ -11,13 +11,25 @@ The distributions of the single risks of a portfolio can often be estimated, but
 
 **Large portfolios (Theorem 1.1).** Suppose that the density of each risk is bounded below directly above its Value-at-Risk, that the tails have a uniformly small mean far out, and that their densities decay faster than $x^{-2}$ in a uniform way. If the risks have different distributions, their hazard rates must also be bounded far out. Between these two regions the distributions are arbitrary: several modes, gaps, and atoms are allowed. Then there is a number $N$, which depends only on the constants of these conditions, such that for $n\ge N$
 
-$$\max\,\mathrm{VaR}_\alpha(X_1+\dots+X_n)=\sum_{i=1}^n\mathrm{VaR}_\alpha(X_i)+\min_\beta f(\beta),$$
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/eq-worst-var-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/eq-worst-var-light.svg">
+    <img alt="Worst-case Value-at-Risk formula for large portfolios" src="assets/eq-worst-var-light.svg">
+  </picture>
+</p>
 
 where $f$ is the explicit function of the convolution bound and the maximum runs over all dependence structures with the given marginal distributions. For identical distributions this is the formula of Wang, Peng, and Yang (2013), which they proved for decreasing densities.
 
 **Bounded risks (Theorem 1.2).** Suppose that the excess of each risk over its Value-at-Risk lies in $[0,R]$ and has at least the density $q/H$ on some interval of length $H$. Then for
 
-$$n\ge\Big(\frac{36R}{H}+2\Big)\Big(\frac{3}{2q}+1\Big)$$
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/eq-bounded-n-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/eq-bounded-n-light.svg">
+    <img alt="Explicit threshold on portfolio size n for bounded risks" src="assets/eq-bounded-n-light.svg">
+  </picture>
+</p>
 
 the worst Value-at-Risk is the sum of the Expected Shortfalls, the largest value that is possible at all.
 
