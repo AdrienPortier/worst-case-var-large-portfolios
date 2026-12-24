@@ -1,0 +1,17 @@
+# LaTeX build outputs
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+# Compiled PDFs (rebuilt from the sources); the manuscript stays tracked
+*.pdf
+!paper/worst-case-var-large-portfolios.pdf
+
+# Python
+__pycache__/
+*.pyc
