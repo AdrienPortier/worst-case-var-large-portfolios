@@ -8,7 +8,7 @@
 \usepackage[margin=2.5cm]{geometry}
 \usepackage{xcolor,framed}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.17, illustration/.style={
   width=7.6cm, height=5.6cm, axis lines=left, axis line style={black!45,-}, tick style={black!45},
@@ -119,7 +119,7 @@ Right-continuity of the cumulative distribution function of $X_i$ yields $\PP(X_
 Probability distributions $P_1,\dots,P_n$ on $\R$ are \emph{jointly mixable} if there exist random variables $X_i\sim P_i$ ($i=1,\dots,n$) on a common probability space such that $X_1+\dots+X_n$ is almost surely constant. When $P_1=\dots=P_n=P$, the distribution $P$ is called \emph{$n$-completely mixable} (or simply \emph{completely mixable} when $n$ is clear from context).
 \end{definition}
 
-Joint mixability translates directly into worst-case $\VaR_\alpha$ by conditioning on a tail event of probability $1-\alpha$. Indeed, if the tail excess distributions $G_1,\dots,G_n$ are jointly mixable, a coupling $(Y_1,\dots,Y_n)$ with constant sum $\sum_{i=1}^n\EE[Y_i]=\sum_{i=1}^n(\ES_\alpha(X_i)-a_i)$ can be placed on an event $D$ of probability $1-\alpha$ by setting $X_i=a_i+Y_i$ on $D$ and completing the lower part of each $F_i$ on $D^c$ (Lemma~\ref{lem:upper}). On $D$ the aggregate loss equals $\sum_{i=1}^n\ES_\alpha(X_i)$, giving $\VaR_\alpha(X_1+\dots+X_n)\ge\sum_{i=1}^n\ES_\alpha(X_i)$, which matches the upper bound at $\boldsymbol{\beta}=\mathbf{0}$. For unbounded risks, $G_1,\dots,G_n$ need not be jointly mixable as a whole; attaining $\sum_{i=1}^na_i+f(\boldsymbol{\beta})$ then requires \emph{partial} joint mixability, in which a small fraction $\bar\beta$ of the tail probability is carved out to accommodate single extreme losses while the quantile-truncated excess laws on $\oointerval{\bar\beta-\beta_i}{1-\beta_i}$ are coupled to a constant sum.
+Joint mixability translates directly into worst-case $\VaR_\alpha$ by conditioning on a tail event of probability $1-\alpha$. Indeed, if the tail excess distributions $G_1,\dots,G_n$ are jointly mixable, a coupling $(Y_1,\dots,Y_n)$ with constant sum $\sum_{i=1}^n\EE[Y_i]=\sum_{i=1}^n(\ES_\alpha(X_i)-a_i)$ can be placed on an event $D$ of probability $1-\alpha$ by setting $X_i=a_i+Y_i$ on $D$ and completing the lower part of each $F_i$ on $D^c$ (Lemma~\ref{lem:upper}). On $D$ the aggregate loss equals $\sum_{i=1}^n\ES_\alpha(X_i)$, giving $\VaR_\alpha(X_1+\dots+X_n)\ge\sum_{i=1}^n\ES_\alpha(X_i)$, which matches the upper bound at $\boldsymbol{\beta}=\mathbf{0}$. For unbounded risks, $G_1,\dots,G_n$ need not be jointly mixable as a whole; attaining $\sum_{i=1}^na_i+f(\boldsymbol{\beta})$ then requires \emph{partial} joint mixability, in which a small fraction $\bar\beta$ of the tail probability is carved out to accommodate single extreme losses while the quantile-truncated excess distributions on $\oointerval{\bar\beta-\beta_i}{1-\beta_i}$ are coupled to a constant sum.
 
 \paragraph{Standing assumptions.}
 Let $c,\eps,x_0,e_0>0$, and let $\omega\colon\cointerval0\infty\to\cointerval0\infty$ be a nonincreasing function satisfying $\lim_{x\to\infty}\omega(x)=0$. We assume that for every $i\in\{1,\dots,n\}$:
@@ -173,7 +173,7 @@ Consider a Pareto loss $X$ with survival function $\PP(X>t)=(t_0/t)^\gamma$ for 
 \[
 \overline G(x)=\Big(1+\frac xa\Big)^{-\gamma},\qquad g(x)=\frac\gamma a\Big(1+\frac xa\Big)^{-\gamma-1},\qquad x\ge0.
 \]
-Clearly~(A) holds on $[0,a]$ since $g$ is continuous and positive at $0$, while~(B) holds because $\int_x^\infty w\,g(w)\,dw=O(x^{1-\gamma})\to0$ as $x\to\infty$. Since $g$ is nonincreasing, condition~(C) holds with $\kappa(x)=g(x)$, as $x^2g(x)=O(x^{1-\gamma})\to0$ for every $\gamma>1$. Consequently, in the homogeneous case~(I), Theorem~\ref{thm:main} covers \emph{every} Pareto tail index $\gamma>1$, including the infinite-variance regime $1<\gamma\le2$.
+Condition~(A) holds on $[0,a]$ since $g$ is continuous and positive at $0$, while~(B) holds because $\int_x^\infty w\,g(w)\,dw=O(x^{1-\gamma})\to0$ as $x\to\infty$. Since $g$ is nonincreasing, condition~(C) holds with $\kappa(x)=g(x)$, as $x^2g(x)=O(x^{1-\gamma})\to0$ for every $\gamma>1$. Consequently, in the homogeneous case~(I), Theorem~\ref{thm:main} covers \emph{every} Pareto tail index $\gamma>1$, including the infinite-variance regime $1<\gamma\le2$.
 
 For heterogeneous portfolios, condition~(II) requires both a bounded hazard rate and uniform decay $x^2\,\overline G_i(x)\to0$. The hazard rate $g(x)/\overline G(x)=\gamma/(a+x)$ is bounded by $\gamma/a$ for all $\gamma>1$, but $x^2\,\overline G(x)\sim a^\gamma x^{2-\gamma}$ vanishes as $x\to\infty$ if and only if $\gamma>2$. The structural reason for this gap lies in the extreme-loss compensation inequality~\eqref{eq:star} in Section~\ref{sec:proof}, which demands $\beta_k/\kappa_k(x_k)\ge n\bar\beta/c$ whenever $\beta_k>0$: under~(I), symmetry forces $\beta_k=\bar\beta/n$ so $\bar\beta$ cancels out and only $x^2\kappa(x)\to0$ is needed; under~(II), unequal weights $\beta_k$ prevent cancellation, so one controls $\beta_k/\kappa_k(x_k)=e_0$ from below via the hazard rate and forces $n\bar\beta\to0$ via $x^2\,\overline G_i(x)\to0$.
 
@@ -203,7 +203,7 @@ Hence, for large $n$, every minimizer of $f$ satisfies $\bar\beta<p_0$. On $\{\b
 \]
 for sufficiently small $b>0$ because $Q(v)\to\infty$ as $v\uparrow1$. Thus the global minimum of $f$ is attained at a symmetric vector $\boldsymbol{\beta}^*=(b^*,\dots,b^*)$ with $0<nb^*<p_0$.
 
-\emph{Step 2: impossibility of attainment.} Since $(n-1)b^*<p_0$, we have $Q((n-1)b^*)=0$, while $1-b^*>p_0$ (for $n\ge2$) is a continuity point of $Q$. Setting the derivative of $b\mapsto\frac{n}{1-nb}\int_0^{1-b}Q(v)\,dv$ to zero at $b^*$ yields $s\defeq f(\boldsymbol{\beta}^*)=Q(1-b^*)>1$. If the convolution bound were attained, Lemma~\ref{lem:upper} would supply a coupling $(Y_1,\dots,Y_n)$ of $G$ and an event $D$ of probability $nb^*$ such that on $D^c$ we have $\sum_{i=1}^nY_i=s$ almost surely and each $Y_i$ conditionally on $D^c$ has the law of $Q(U)$ with $U\sim U(\oointerval{(n-1)b^*}{1-b^*})$. Because $G$ has a positive density on $\cointerval1\infty$ and $\max(1,s-1)<s$, the event $\{Y_1\in\oointerval{\max(1,s-1)}{s}\}\cap D^c$ has positive probability. On this event,
+\emph{Step 2: impossibility of attainment.} Since $(n-1)b^*<p_0$, we have $Q((n-1)b^*)=0$, while $1-b^*>p_0$ (for $n\ge2$) is a continuity point of $Q$. Setting the derivative of $b\mapsto\frac{n}{1-nb}\int_0^{1-b}Q(v)\,dv$ to zero at $b^*$ yields $s\defeq f(\boldsymbol{\beta}^*)=Q(1-b^*)>1$. If the convolution bound were attained, Lemma~\ref{lem:upper} would supply a coupling $(Y_1,\dots,Y_n)$ of $G$ and an event $D$ of probability $nb^*$ such that on $D^c$ we have $\sum_{i=1}^nY_i=s$ almost surely and each $Y_i$ conditionally on $D^c$ has the distribution of $Q(U)$ with $U\sim U(\oointerval{(n-1)b^*}{1-b^*})$. Because $G$ has a positive density on $\cointerval1\infty$ and $\max(1,s-1)<s$, the event $\{Y_1\in\oointerval{\max(1,s-1)}{s}\}\cap D^c$ has positive probability. On this event,
 \[
 \sum_{j=2}^nY_j=s-Y_1\in\oointerval01,
 \]
@@ -241,16 +241,82 @@ Our proof is constructive: we build an explicit coupling of the tail excesses $Y
 
 \begin{figure}[ht]
 \centering
-\begin{tikzpicture}[>=Stealth, font=\small,
-  box/.style={draw, rounded corners=2pt, align=center, inner sep=4pt, minimum height=8mm}]
-\node[box] (co) at (0,1) {Lemma~\ref{lem:range}\\ bounded-range sums};
-\node[box] (mix) at (4.6,1) {Lemma~\ref{lem:mix}\\ linear joint mixability};
-\node[box] (up) at (4.6,-0.5) {Lemma~\ref{lem:upper}\\ reduction and upper bound};
-\node[box] (bd) at (9.2,1) {Theorem~\ref{thm:bounded}\\ bounded risks};
-\node[box] (main) at (9.2,-0.5) {Theorem~\ref{thm:main}\\ unbounded risks};
-\draw[->] (co) -- (mix); \draw[->] (mix) -- (bd); \draw[->] (mix) -- (main); \draw[->] (up) -- (main); \draw[->] (up) -- (bd);
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\fontsize{8.3}{10.1}\selectfont,
+  execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000\thinmuskip=3mu\medmuskip=4mu\thickmuskip=5mu},
+  box/.style={draw=black!50, rounded corners=3pt, align=center, inner sep=3.5pt, minimum height=10mm, text width=40mm},
+  analytic/.style={box, fill=green!12!white},
+  certified/.style={box, draw=orange!70!black, fill=orange!13},
+  literature/.style={box, fill=black!13},
+  result/.style={box, draw=black, very thick, fill=green!7!white},
+  open/.style={box, draw=red!55!black, dashed, fill=red!4},
+  dependency/.style={-{Stealth[length=2mm]}, black!65, thick, rounded corners=3pt},
+  heading/.style={font=\bfseries\fontsize{8.5}{10}\selectfont, text=black!65},
+  panel/.style={draw=black!40, rounded corners=4pt, inner sep=6pt, fill=black!2}
+]
+
+% Generated by maps.py; edit the specification there.
+
+\node[heading] at (0.0,1.00) {Literature};
+\node[heading] at (4.8,1.00) {Lemmas (Sec.~\ref*{sec:lemmas})};
+\node[heading] at (9.6,1.00) {Proof steps (Sec.~\ref*{sec:proof})};
+\node[heading] at (14.4,1.00) {Results};
+\node[literature] (litred) at (0.00,0.00) {\textbf{Tail excesses}\\
+  Bernard, Jiang, and Wang;\\ Blanchet, Lam, Liu,\\ and Wang};
+\node[literature] (litmix) at (0.00,-2.33) {\textbf{Joint mixability}\\
+  Wang and Wang};
+\node[analytic] (upper) at (4.80,0.00) {\textbf{Reduction}\\
+  $m(G_1,\dots,G_n)\le f(\boldsymbol\beta)$\\
+  Lemma~\ref*{lem:upper}};
+\node[analytic] (range) at (4.80,-1.55) {\textbf{Bounded-range sums}\\
+  Sum within a length $R$\\
+  Lemma~\ref*{lem:range}};
+\node[analytic] (mix) at (4.80,-3.10) {\textbf{Linear joint mixability}\\
+  $n$ of order $R/H$ suffices\\
+  Lemma~\ref*{lem:mix}};
+\node[analytic] (s12) at (9.60,0.00) {\textbf{Choice of $\boldsymbol\beta$}\\
+  First-order conditions\\
+  Steps 1 and 2};
+\node[analytic] (s3) at (9.60,-1.55) {\textbf{One extremely large risk}\\
+  It offsets the others\\
+  Step 3};
+\node[analytic] (s4) at (9.60,-3.10) {\textbf{Rest of the tail}\\
+  Peeling, then mixing\\
+  Step 4};
+\node[result] (main) at (14.40,-2.33) {\textbf{Large portfolios}\\
+  Worst VaR $=\sum_ia_i+\min f$\\
+  Theorem~\ref*{thm:main}};
+\node[result] (bounded) at (14.40,-4.65) {\textbf{Bounded risks}\\
+  Worst VaR $=\sum_i\mathrm{ES}_\alpha(X_i)$\\
+  Theorem~\ref*{thm:bounded}};
+\begin{scope}[on background layer]
+  \node[panel, fit=(main)(bounded)] {};
+  \draw[dependency] (litred) -- (upper);
+  \draw[dependency] (upper) -- (s12);
+  \draw[dependency] (litmix.east) -- ++(0.4,0) |- (range.west);
+  \draw[dependency] (litmix.east) -- ++(0.4,0) |- (mix.west);
+  \draw[dependency] (range) -- (mix);
+  \draw[dependency] (mix) -- (s4);
+  \draw[dependency] (s12) -- (s3);
+  \draw[dependency] (s3) -- (s4);
+  \draw[dependency] (s3.east) -- ++(0.4,0) |- (main.west);
+  \draw[dependency] (s4.east) -- ++(0.4,0) |- (main.west);
+  \draw[dependency] (mix.south) |- (bounded.west);
+\end{scope}
+\begin{scope}[shift={(-1.90,-5.61)}, every node/.style={font=\fontsize{8}{9.5}\selectfont, anchor=west}]
+  \draw[draw=black, very thick, fill=green!7!white, rounded corners=1pt] (0,1.57) rectangle ++(0.28,0.24);
+  \node at (0.4,1.69) {Result of the paper};
+  \draw[draw=black!50, fill=green!12!white, rounded corners=1pt] (0,1.15) rectangle ++(0.28,0.24);
+  \node at (0.4,1.27) {Analytical step};
+  \draw[draw=black!50, fill=black!13, rounded corners=1pt] (0,0.73) rectangle ++(0.28,0.24);
+  \node at (0.4,0.85) {Literature};
+  \draw[dependency] (0,0.43) -- ++(0.56,0);
+  \node at (0.65,0.43) {Used in the proof};
+\end{scope}
 \end{tikzpicture}
-\caption{Logical dependencies among the coupling lemmas and the main theorems.}\label{fig:scheme}
+}
+\caption{Structure of the proofs. Each arrow points from a statement to a step or a result whose proof uses it.}\label{fig:scheme}
 \end{figure}
 
 \section{Coupling lemmas and linear joint mixability}\label{sec:lemmas}
@@ -262,7 +328,7 @@ Let $m(G_1,\dots,G_n)$ denote the largest $s\ge0$ for which there exist $Y_i\sim
 \[
 \max\,\VaR_\alpha(X_1+\dots+X_n)=\sum_{i=1}^na_i+m(G_1,\dots,G_n),
 \]
-and $m(G_1,\dots,G_n)\le f(\boldsymbol{\beta})$ for every $\boldsymbol{\beta}\in\Delta_n^\circ$. Moreover, if $Y_i\sim G_i$ satisfy $\sum_{i=1}^nY_i\ge f(\boldsymbol{\beta})$ almost surely for some $\boldsymbol{\beta}\in\Delta_n^\circ$, then (possibly on an enlarged probability space) there exists an event $D$ of probability $\bar\beta$ such that on $D^c$, $\sum_{i=1}^nY_i=f(\boldsymbol{\beta})$ almost surely and the conditional distribution of each $Y_i$ given $D^c$ coincides with the law of $Q_i(U_i)$ for $U_i\sim U(\oointerval{\bar\beta-\beta_i}{1-\beta_i})$.
+and $m(G_1,\dots,G_n)\le f(\boldsymbol{\beta})$ for every $\boldsymbol{\beta}\in\Delta_n^\circ$. Moreover, if $Y_i\sim G_i$ satisfy $\sum_{i=1}^nY_i\ge f(\boldsymbol{\beta})$ almost surely for some $\boldsymbol{\beta}\in\Delta_n^\circ$, then (possibly on an enlarged probability space) there exists an event $D$ of probability $\bar\beta$ such that on $D^c$, $\sum_{i=1}^nY_i=f(\boldsymbol{\beta})$ almost surely and the conditional distribution of each $Y_i$ given $D^c$ coincides with the distribution of $Q_i(U_i)$ for $U_i\sim U(\oointerval{\bar\beta-\beta_i}{1-\beta_i})$.
 \end{lemma}
 
 \begin{proof}
@@ -272,7 +338,7 @@ Given $Y_i\sim G_i$ with $\sum_{i=1}^nY_i\ge s$ almost surely, let $D_0$ be an i
 \[
 \PP(X_i>a_i+x\mid D)\le\frac{\PP(X_i>a_i+x)}{1-\alpha}=\overline G_i(x),
 \]
-so the conditional law of $X_i$ given $D$ is stochastically dominated by the law of $a_i+Y_i$ with $Y_i\sim G_i$. Applying a coordinatewise monotone coupling via Markov kernels conditionally on $(X_1,\dots,X_n)$ yields $Y_i\sim G_i$ with $a_i+Y_i\ge X_i$ almost surely for all $i$, hence $\sum_{i=1}^n(a_i+Y_i)\ge t$ almost surely.
+so the conditional distribution of $X_i$ given $D$ is stochastically dominated by the distribution of $a_i+Y_i$ with $Y_i\sim G_i$. Applying a coordinatewise monotone coupling via Markov kernels conditionally on $(X_1,\dots,X_n)$ yields $Y_i\sim G_i$ with $a_i+Y_i\ge X_i$ almost surely for all $i$, hence $\sum_{i=1}^n(a_i+Y_i)\ge t$ almost surely.
 
 For the upper bound, let $Y_i\sim G_i$ satisfy $\sum_{i=1}^nY_i\ge s$ almost surely. By the distributional transform (enlarging the space if needed), write $Y_i=Q_i(V_i)$ with $V_i\sim U(\oointerval01)$. The event $\bigcup_{i=1}^n\{V_i>1-\beta_i\}$ has probability at most $\bar\beta<1$, so it is contained in some event $D$ of probability $\bar\beta$. Outside $D$, we have $V_i\le1-\beta_i$ almost surely; hence the sub-probability measure $\mu_i(B)\defeq\PP(V_i\in B,\,D^c)$ is supported on $\oointerval0{1-\beta_i}$, has total mass $1-\bar\beta$, and admits a Lebesgue density $\rho_i\defeq d\mu_i/dv\in[0,1]$. Setting $q_i\defeq Q_i(\bar\beta-\beta_i)$ and using $\int_0^{1-\beta_i}\rho_i(v)\,dv=1-\bar\beta$, we obtain the identity
 \[
@@ -284,7 +350,7 @@ since $Q_i$ is nondecreasing. Summing over $i$ gives
 \[
 (1-\bar\beta)\,s\le\sum_{i=1}^n\EE[Y_i\ind{D^c}]\le\sum_{i=1}^n\int_{\bar\beta-\beta_i}^{1-\beta_i}Q_i(v)\,dv=(1-\bar\beta)\,f(\boldsymbol{\beta}),
 \]
-proving $s\le f(\boldsymbol{\beta})$. Equality $s=f(\boldsymbol{\beta})$ forces $\sum_{i=1}^nY_i=f(\boldsymbol{\beta})$ almost surely on $D^c$ and both nonnegative integrals above to vanish for every $i$: thus $\rho_i=1$ almost everywhere where $Q_i>q_i$ on $\oointerval0{1-\beta_i}$, $\rho_i=0$ almost everywhere where $Q_i<q_i$, and the remaining mass lies on $\{Q_i=q_i\}$. Pushing $\mu_i/(1-\bar\beta)$ forward by $Q_i$ therefore reproduces the law of $Q_i(U_i)$ with $U_i\sim U(\oointerval{\bar\beta-\beta_i}{1-\beta_i})$.
+proving $s\le f(\boldsymbol{\beta})$. Equality $s=f(\boldsymbol{\beta})$ forces $\sum_{i=1}^nY_i=f(\boldsymbol{\beta})$ almost surely on $D^c$ and both nonnegative integrals above to vanish for every $i$: thus $\rho_i=1$ almost everywhere where $Q_i>q_i$ on $\oointerval0{1-\beta_i}$, $\rho_i=0$ almost everywhere where $Q_i<q_i$, and the remaining mass lies on $\{Q_i=q_i\}$. Pushing $\mu_i/(1-\bar\beta)$ forward by $Q_i$ therefore reproduces the distribution of $Q_i(U_i)$ with $U_i\sim U(\oointerval{\bar\beta-\beta_i}{1-\beta_i})$.
 \end{proof}
 
 \begin{lemma}\label{lem:range}
@@ -303,7 +369,7 @@ is the difference of two numbers in $[0,R]$, so $|(\varphi+\psi)(v')-(\varphi+\p
 Let $0<H\le R$ and $0<q\le1$. Let $P_1,\dots,P_n$ be probability distributions supported on $[0,R]$ such that $P_i\ge q\,U(J_i)$ for an interval $J_i\subset[0,R]$ of length $H$ for every $i=1,\dots,n$. If $n$ satisfies~\eqref{eq:N}, then $P_1,\dots,P_n$ are jointly mixable.
 \end{lemma}
 
-Before giving the proof, we outline the geometric idea behind it. Each marginal $P_i$ is split into a small fraction $\pi$ of a fixed triangular-trapezoidal kernel $D_0^{(i)}$ supported on $J_i$ plus a residual law $P_i^\circ$ on $[0,R]$. The kernel belongs to a one-parameter family $\{D_t\}$ of affine nonincreasing densities on $[0,H]$ with two crucial properties: (i) because their densities are nonincreasing, Wang and Wang~\cite{WangWang2016} guarantee that any $\ell\ge3$ of them are jointly mixable; and (ii) because $D_t$ is affine in $t$, its mean shifts linearly by $t$ while mixing $D_T$ over any zero-mean random shift $T$ recovers $D_0$ exactly. Partitioning $\ell b$ indices into $\ell$ blocks sorted by the shifted means of $P_i^\circ$ and selecting one random index $j_r$ per block ensures that the block-selection discrepancies telescope to at most $2R$; combined with an $O(R)$-range coupling of the remaining $n-\ell$ variables via Lemma~\ref{lem:range}, the total discrepancy of at most $3R$ can be absorbed by $\ell=O(R/H)$ zero-mean shifts $t_r$ of size at most $H/12$, where $t_r$ averages over blocks $r'\ne r$ so that $\EE[t_r\mid j_r=i]=0$.
+Before giving the proof, we outline the geometric idea behind it. Each marginal $P_i$ is split into a small fraction $\pi$ of a fixed triangular-trapezoidal kernel $D_0^{(i)}$ supported on $J_i$ plus a residual distribution $P_i^\circ$ on $[0,R]$. The kernel belongs to a one-parameter family $\{D_t\}$ of affine nonincreasing densities on $[0,H]$ with two properties: (i) because their densities are nonincreasing, Wang and Wang~\cite{WangWang2016} guarantee that any $\ell\ge3$ of them are jointly mixable; and (ii) because $D_t$ is affine in $t$, its mean shifts linearly by $t$ while mixing $D_T$ over any zero-mean random shift $T$ recovers $D_0$ exactly. Partitioning $\ell b$ indices into $\ell$ blocks sorted by the shifted means of $P_i^\circ$ and selecting one random index $j_r$ per block ensures that the block-selection discrepancies telescope to at most $2R$; combined with an $O(R)$-range coupling of the remaining $n-\ell$ variables via Lemma~\ref{lem:range}, the total discrepancy of at most $3R$ can be absorbed by $\ell=O(R/H)$ zero-mean shifts $t_r$ of size at most $H/12$, where $t_r$ averages over blocks $r'\ne r$ so that $\EE[t_r\mid j_r=i]=0$.
 
 \begin{proof}
 For $|t|\le H/12$, let $D_t$ be the probability distribution on $[0,H]$ with density
@@ -335,7 +401,7 @@ Then $|t_r|\le\frac{2R}{\ell-1}+\frac R\ell\le\frac{3R}{\ell-1}\le\frac H{12}$ a
 \end{align*}
 since $\varphi_{j_r}-z_r=\bar\varphi_r$; thus $\sum_{i=1}^nX_i$ is almost surely constant.
 
-It remains to verify the marginals. For $i>\ell b$, $X_i\sim P_i$ by construction. For $i\in B_r$, we have $X_i\sim P_i^\circ$ conditionally on $\{j_r\ne i\}$ (which has probability $1-\pi$). Conditionally on $\{j_r=i\}$ (which has probability $\pi$), each $z_{r'}$ with $r'\ne r$ is independent of $j_r$ and therefore has zero conditional mean, and $\EE[D'\mid j_r=i]=0$ by the tower property. Hence $\EE[t_r\mid j_r=i]=0$, so the conditional law of $X_i$ given $\{j_r=i\}$ is the mixture $D_0^{(i)}$. Combining both events yields $\mathcal L(X_i)=\pi D_0^{(i)}+(1-\pi)P_i^\circ=P_i$.
+It remains to verify the marginals. For $i>\ell b$, $X_i\sim P_i$ by construction. For $i\in B_r$, we have $X_i\sim P_i^\circ$ conditionally on $\{j_r\ne i\}$ (which has probability $1-\pi$). Conditionally on $\{j_r=i\}$ (which has probability $\pi$), each $z_{r'}$ with $r'\ne r$ is independent of $j_r$ and therefore has zero conditional mean, and $\EE[D'\mid j_r=i]=0$ by the tower property. Hence $\EE[t_r\mid j_r=i]=0$, so the conditional distribution of $X_i$ given $\{j_r=i\}$ is the mixture $D_0^{(i)}$. Combining both events yields $\mathcal L(X_i)=\pi D_0^{(i)}+(1-\pi)P_i^\circ=P_i$.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:bounded}]

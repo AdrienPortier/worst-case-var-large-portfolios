@@ -27,7 +27,7 @@ where $f$ is the explicit function of the convolution bound and the maximum runs
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/eq-bounded-n-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="assets/eq-bounded-n-light.svg">
-    <img alt="Explicit threshold on portfolio size n for bounded risks" src="assets/eq-bounded-n-light.svg">
+    <img alt="Explicit threshold on the portfolio size for bounded risks" src="assets/eq-bounded-n-light.svg">
   </picture>
 </p>
 
