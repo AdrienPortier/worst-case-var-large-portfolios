@@ -7,7 +7,7 @@
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage[margin=2.5cm]{geometry}
 \usepackage{xcolor,framed}
-\usepackage{booktabs}
+\usepackage{array,booktabs}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc}
 \usepackage{pgfplots}
@@ -80,13 +80,56 @@ We study the worst-case Value-at-Risk of an aggregate portfolio $X_1+\dots+X_n$ 
 
 \section{Introduction}\label{sec:intro}
 
-In insurance and banking regulation, capital requirements are routinely computed for an aggregate loss $X_1+\dots+X_n$ whose marginal distributions $F_1,\dots,F_n$ can be calibrated from loss data or internal models, whereas the joint dependence structure---especially in the extreme tail---remains poorly identified. Because Value-at-Risk ($\VaR$) is not subadditive, the worst-case $\VaR_\alpha(X_1+\dots+X_n)$ over all dependence structures compatible with $F_1,\dots,F_n$ has become a central benchmark for quantifying dependence model risk~\cite{EPR2013}.
+In insurance and banking regulation, capital requirements are routinely computed for an aggregate loss $X_1+\dots+X_n$ whose marginal distributions $F_1,\dots,F_n$ can be calibrated from loss data or internal models, whereas the joint dependence structure remains poorly identified, especially in the extreme tail. Because Value-at-Risk ($\VaR$) is not subadditive, the worst-case $\VaR_\alpha(X_1+\dots+X_n)$ over all dependence structures compatible with $F_1,\dots,F_n$ has become a central benchmark for quantifying dependence model risk~\cite{EPR2013}.
 
-Exact evaluation of this worst-case $\VaR_\alpha$ is closely linked to \emph{joint mixability}, the existence of a coupling whose sum is almost surely constant. This connection was established by Wang and Wang~\cite{WangWang2011} and Wang, Peng, and Yang~\cite{WPY2013}, who obtained an explicit formula for all portfolio sizes $n$ when the risks are identically distributed with a decreasing density beyond their individual $\VaR_\alpha$. More recently, Blanchet, Lam, Liu, and Wang~\cite{BLLW2025} established a general upper bound---the \emph{convolution bound}---for arbitrary marginal distributions, proved its sharpness under decreasing tail densities and in several structured settings, and highlighted its sharpness under general shape-free assumptions as an open challenge. Liu, Liu, and Teng~\cite{LiuLiuTeng2025} recently extended the convolution bounds and proved sharpness in further cases with monotone densities or with a condition on the total mass of the marginals, for a fixed number of risks. In practice, however, tail densities of realistic loss portfolios are seldom monotone: catastrophe exposures with characteristic event sizes, mixtures of attritional and large-claim regimes, or layered reinsurance structures naturally produce multiple modes, flat regions, and point masses above the individual $\VaR_\alpha$ thresholds.
+Two risks with the uniform distribution on $[0,1]$ illustrate the problem at the level $\alpha=0.9$. The individual Values-at-Risk are $0.9$. If the two risks are equal, the Value-at-Risk of the sum is $1.8$. The worst dependence is different (Figure~\ref{fig:uniform}). On an event of probability $0.1$, both risks exceed $0.9$, and the excesses $Y_1$ and $Y_2$, which are uniform on $[0,0.1]$, satisfy $Y_2=0.1-Y_1$. The sum is then equal to $1.9$ on this event, and its Value-at-Risk is $1.9$. No dependence gives a larger value, since the sum of the two Expected Shortfalls is $2\times0.95=1.9$. The worst case thus makes the sum constant in the tail.
 
-When no monotonicity assumption is available, existing general results are largely asymptotic: for wide classes of marginal distributions, the ratio of the worst-case $\VaR_\alpha$ to the sum of the individual Expected Shortfalls ($\ES_\alpha$) converges to $1$ as $n\to\infty$~\cite{PWW2013,PR2014,EWW2015}. Such asymptotic equivalence leaves open whether the sharper finite-$n$ convolution bound of~\cite{BLLW2025} is \emph{exactly attained} once $n$ is large. In the bounded setting, a parallel body of work on complete and joint mixability---originating with Puccetti, Wang, and Wang~\cite{PWW2012} and an open question posed by Wang~\cite{Wang2015}---has recently shown that absolutely continuous distributions on bounded intervals become completely mixable for large $n$~\cite{Shmalo2026}, with a heterogeneous extension in the Lean-formalized development~\cite{MixesLean}; this implies exact attainment of the Expected Shortfall sum for large bounded portfolios.
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[font=\small]
+\foreach \s in {0,7.2}{\begin{scope}[xshift=\s cm]
+\draw[black!45] (0,0) rectangle (4,4);
+\draw[black!30, dashed] (3.6,0)--(3.6,4) (0,3.6)--(4,3.6);
+\node[below] at (0,0) {$0$}; \node[below] at (3.5,0) {$0.9$}; \node[below] at (4.05,0) {$1$};
+\node[left] at (0,3.6) {$0.9$}; \node[left] at (0,4.05) {$1$};
+\node[below] at (2,-.45) {first risk}; \node[rotate=90, above] at (-.6,2) {second risk};
+\end{scope}}
+\draw[black, line width=.9pt] (0,0)--(3.6,3.6);
+\draw[seriestwo, line width=2.4pt] (3.6,3.6)--(4,4);
+\node at (2,4.4) {equal risks: $\VaR_{0.9}=1.8$};
+\begin{scope}[xshift=7.2cm]
+\draw[black, line width=.9pt] (0,3.6)--(3.6,0);
+\draw[seriestwo, line width=2.4pt] (3.6,4)--(4,3.6);
+\node at (2,4.4) {worst dependence: $\VaR_{0.9}=1.9$};
+\end{scope}
+\end{tikzpicture}
+\caption{Two dependence structures for two risks with the uniform distribution on $[0,1]$. The pair of risks is uniformly distributed on the segments. The thick segment carries the worst $10\,\%$ of the scenarios. On the right, the sum is equal to $1.9$ on the thick segment and to $0.9$ on the thin one.}\label{fig:uniform}
+\end{figure}
 
-The main contribution of this paper is to bridge the gap between asymptotic equivalence and exact finite-$n$ attainment for \emph{unbounded} risks without any assumption on the shape of the tail densities. Under a local lower bound on the density immediately above each individual $\VaR_\alpha$ and mild tail regularity, Theorem~\ref{thm:main} proves that the convolution bound is exactly attained for all $n\ge N$, where $N$ depends only on the regularity constants of the class. The marginal distributions may all be different, and their variances may be infinite. Along the way, we establish a self-contained bounded-risk result (Theorem~\ref{thm:bounded}) whose explicit threshold scales \emph{linearly} in the ratio of the support length to the core length; this linear scaling is the key quantitative ingredient that allows us to handle unbounded risks whose truncated support grows linearly with $n$.
+Exact evaluation of this worst-case $\VaR_\alpha$ is closely linked to \emph{joint mixability}, the existence of a coupling whose sum is almost surely constant. This connection was established by Wang and Wang~\cite{WangWang2011} and Wang, Peng, and Yang~\cite{WPY2013}, who obtained an explicit formula for all portfolio sizes $n$ when the risks are identically distributed with a decreasing density beyond their individual $\VaR_\alpha$. More recently, Blanchet, Lam, Liu, and Wang~\cite{BLLW2025} established a general upper bound, the \emph{convolution bound}, for arbitrary marginal distributions, proved its sharpness under decreasing tail densities and in several structured settings, and highlighted its sharpness under general shape-free assumptions as an open challenge. Liu, Liu, and Teng~\cite{LiuLiuTeng2025} recently extended the convolution bounds and proved sharpness in further cases with monotone densities or with a condition on the total mass of the marginals, for a fixed number of risks. In practice, however, tail densities of realistic loss portfolios are seldom monotone: catastrophe exposures with characteristic event sizes, mixtures of attritional and large-claim regimes, or layered reinsurance structures naturally produce multiple modes, flat regions, and point masses above the individual $\VaR_\alpha$ thresholds.
+
+When no monotonicity assumption is available, existing general results are largely asymptotic: for wide classes of marginal distributions, the ratio of the worst-case $\VaR_\alpha$ to the sum of the individual Expected Shortfalls ($\ES_\alpha$) converges to $1$ as $n\to\infty$~\cite{PWW2013,PR2014,EWW2015}. Such asymptotic equivalence leaves open whether the sharper finite-$n$ convolution bound of~\cite{BLLW2025} is \emph{exactly attained} once $n$ is large. In the bounded setting, a parallel body of work on complete and joint mixability, which originates with Puccetti, Wang, and Wang~\cite{PWW2012} and an open question posed by Wang~\cite{Wang2015}, has recently shown that absolutely continuous distributions on bounded intervals become completely mixable for large $n$~\cite{Shmalo2026}, with a heterogeneous extension in the Lean-formalized development~\cite{MixesLean}; this implies exact attainment of the Expected Shortfall sum for large bounded portfolios.
+
+The main contribution of this paper is to bridge the gap between asymptotic equivalence and exact finite-$n$ attainment for \emph{unbounded} risks without any assumption on the shape of the tail densities. Under a local lower bound on the density immediately above each individual $\VaR_\alpha$ and mild tail regularity, Theorem~\ref{thm:main} proves that the convolution bound is exactly attained for all $n\ge N$, where $N$ depends only on the regularity constants of the class. The marginal distributions may all be different, and their variances may be infinite. For bounded risks, Theorem~\ref{thm:bounded} gives an explicit threshold that is \emph{linear} in the ratio of the support length to the core length. Its conclusion is close to known results~\cite{Shmalo2026,MixesLean}. We need the linear threshold for the proof of Theorem~\ref{thm:main}, where the truncated support grows linearly with $n$. Table~\ref{tab:known} compares the results.
+
+\begin{table}[ht]
+\centering\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{6.4cm}>{\raggedright\arraybackslash}p{3.7cm}@{}}
+\toprule
+Result & Condition on the distributions above the $\VaR_\alpha$ & Portfolio size\\
+\midrule
+Wang, Peng, and Yang~\cite{WPY2013} & identical, decreasing density & every $n$\\
+Blanchet et al.~\cite{BLLW2025} & decreasing densities, and several structured cases & every $n$\\
+Liu, Liu, and Teng~\cite{LiuLiuTeng2025} & monotone densities, or a condition on the total mass & fixed $n$\\
+Shmalo~\cite{Shmalo2026} & identical, absolutely continuous, bounded & large $n$\\
+Lean development~\cite{MixesLean} & absolutely continuous, bounded & large $n$\\
+Theorem~\ref{thm:bounded} & bounded, density bounded below on an interval & explicit threshold\\
+Theorem~\ref{thm:main} & unbounded, density bounded below near the $\VaR_\alpha$, no condition on the shape & $n\ge N$, not optimized\\
+\bottomrule
+\end{tabular}
+\caption{Conditions under which the convolution bound, or the sum of the Expected Shortfalls for bounded risks, is known to be attained.}\label{tab:known}
+\end{table}
 
 \subsection{Problem formulation and main results}
 
@@ -116,6 +159,8 @@ Right-continuity of the cumulative distribution function of $X_i$ yields $\PP(X_
 \VaR_\alpha(X_1+\dots+X_n)\le\sum_{i=1}^na_i+\inf_{\boldsymbol{\beta}\in\Delta_n^\circ}f(\boldsymbol{\beta}).
 \]
 
+The number $\beta_i$ is the probability, in the tail event, that the $i$-th risk alone takes an extremely large value. Consider three exponential risks with mean $1$. Their excesses above $\VaR_\alpha$ also have the exponential distribution with mean $1$. Their density is decreasing, and by symmetry the bound of~\cite{WPY2013} minimizes $f(b,b,b)$. The minimum is attained at $b\approx0.0945$ and is equal to $2.778$, while the sum of the three expected excesses is $f(0,0,0)=3$. In the worst case, with the conditional probability $3b\approx0.284$, one excess is larger than $2.36$ and the two others are smaller than $0.21$. With the remaining probability, the three excesses have the constant sum $2.778$.
+
 \begin{definition}[Joint and complete mixability]\label{def:mixability}
 Probability distributions $P_1,\dots,P_n$ on $\R$ are \emph{jointly mixable} if there exist random variables $X_i\sim P_i$ ($i=1,\dots,n$) on a common probability space such that $X_1+\dots+X_n$ is almost surely constant. When $P_1=\dots=P_n=P$, the distribution $P$ is called \emph{$n$-completely mixable} (or simply \emph{completely mixable} when $n$ is clear from context).
 \end{definition}
@@ -129,7 +174,7 @@ Let $c,\eps,x_0>0$, and let $\omega\colon\cointerval0\infty\to\cointerval0\infty
 \item[(B)] $\int_{\oointerval{x}{\infty}}w\,G_i(dw)\le\omega(x)$ for all $x\ge0$.
 \item[(C)] There exists a nonincreasing function $\kappa_i\colon\cointerval{x_0}\infty\to\cointerval0\infty$ such that $G_i(\ocinterval{x}{x'})\le\kappa_i(x)\,(x'-x)$ and $x^2\kappa_i(x)\le\omega(x)$ for all $x_0\le x<x'$.
 \end{enumerate}
-Condition~(A) requires that each $G_i$ admits a Lebesgue density component bounded below by $c$ immediately above $\VaR_\alpha(X_i)$, while condition~(B) provides uniform tail integrability. When $G_i$ has a density $g_i$ on $\cointerval{x_0}\infty$, condition~(C) holds with $\kappa_i(x)=\sup_{w\ge x}g_i(w)$ whenever $x^2g_i(x)\to0$ uniformly as $x\to\infty$, which is a mild regularity requirement given the finite-mean assumption~(B). The distributions $G_1,\dots,G_n$ may all be different. Crucially, no restriction whatsoever is imposed on the behavior of $G_i$ on the intermediate interval $\oointerval{\eps}{x_0}$: the distributions may have arbitrarily many modes, gaps, or atoms there.
+Condition~(A) requires that each $G_i$ admits a Lebesgue density component bounded below by $c$ immediately above $\VaR_\alpha(X_i)$, while condition~(B) provides uniform tail integrability. When $G_i$ has a density $g_i$ on $\cointerval{x_0}\infty$, condition~(C) holds with $\kappa_i(x)=\sup_{w\ge x}g_i(w)$ whenever $x^2g_i(x)\to0$ uniformly as $x\to\infty$, which is a mild regularity requirement given the finite-mean assumption~(B). The distributions $G_1,\dots,G_n$ may all be different. No condition is imposed on $G_i$ on the intermediate interval $\oointerval{\eps}{x_0}$: the distributions may have arbitrarily many modes, gaps, or atoms there.
 
 \begin{mainresult}
 \begin{theorem}\label{thm:main}
@@ -157,10 +202,10 @@ the worst-case $\VaR_\alpha(X_1+\dots+X_n)$ is equal to $\sum_{i=1}^n\ES_\alpha(
 \end{theorem}
 \end{mainresult}
 
-Theorem~\ref{thm:bounded} is closely related to the recent affirmative resolutions of Wang's bounded-interval mixability question~\cite{Wang2015} by Shmalo~\cite{Shmalo2026} (for identical distributions) and the heterogeneous Lean formalization~\cite{MixesLean}; we obtain it with different explicit constants as an immediate corollary of Lemma~\ref{lem:mix} in Section~\ref{sec:lemmas}.
+Theorem~\ref{thm:bounded} is closely related to the recent affirmative resolutions of Wang's bounded-interval mixability question~\cite{Wang2015} by Shmalo~\cite{Shmalo2026} (for identical distributions) and the heterogeneous Lean formalization~\cite{MixesLean}; we obtain it with different explicit constants as a corollary of Lemma~\ref{lem:mix} in Section~\ref{sec:lemmas}.
 
 \begin{remark}[Linear scaling in the support-to-core ratio]\label{rem:linear}
-A decisive quantitative feature of~\eqref{eq:N} is that the threshold scales as $O(R/(Hq))$---that is, \emph{linearly} in the support-to-core ratio $R/H$. This linear dependence is the exact technical engine behind Theorem~\ref{thm:main}. In Section~\ref{sec:proof}, after isolating single excesses above $L\defeq\delta n$, the remaining truncated marginals live on $[0,\delta n]$ while their uniform core retains a fixed length $H=\eps/2$ and weight $q=c\eps/4$, so $R/H=2\delta n/\eps$ grows linearly with $n$. Because the required portfolio size in~\eqref{eq:N} is linear in $R/H$ with coefficient $O(\delta/(c\eps^2))$, choosing $\delta$ small enough forces the right-hand side of~\eqref{eq:N} below $n/2+O(1)$, closing the proof for all large $n$. Any superlinear dependence on $R/H$ in~\eqref{eq:N} would break this scaling argument.
+The threshold~\eqref{eq:N} is of order $R/(Hq)$. It is therefore linear in the ratio $R/H$. The proof of Theorem~\ref{thm:main} uses this property. There, the excesses above $\delta n$ are treated separately, for a small constant $\delta>0$. The remaining truncated distributions are supported on $[0,\delta n]$, with a uniform part of length $H=\eps/2$ and weight $q=c\eps/4$ that do not depend on $n$. Hence $R/H=2\delta n/\eps$, and the threshold is at most $n/2+O(1)$ if $\delta$ is small enough. A threshold growing faster than linearly in $R/H$ would not be sufficient.
 \end{remark}
 
 \begin{example}[Parametric families]\label{ex:parametric}
@@ -177,7 +222,7 @@ The same uniformity shows that every portfolio whose risks are drawn from a fini
 
 Condition~(A) cannot simply be dropped from Theorem~\ref{thm:main}, even for homogeneous smooth tails with an atom at $0$.
 
-\begin{example}[Necessity of condition \textup{(A)}]\label{ex:gap}
+\begin{example}[A gap above the Value-at-Risk]\label{ex:gap}
 Let $G_1=\dots=G_n=G$, where $G$ has an atom $p_0\defeq G(\{0\})\in\oointerval01$, assigns no mass to the gap $\oointerval01$, and admits a positive continuous density on $\cointerval1\infty$ satisfying~\textup{(B)} and~\textup{(C)} with unbounded support. Let $m\defeq\int_0^1Q(v)\,dv\in\oointerval0\infty$. We show that for all sufficiently large $n$, the convolution bound is strictly larger than the worst-case $\VaR_\alpha$:
 \[
 \max\,\VaR_\alpha(X_1+\dots+X_n)<n\,a_1+\min_{\boldsymbol{\beta}\in\Delta_n^\circ}f(\boldsymbol{\beta}).
@@ -198,7 +243,7 @@ Hence, for large $n$, every minimizer of $f$ satisfies $\bar\beta<p_0$. On $\{\b
 \]
 for sufficiently small $b>0$ because $Q(v)\to\infty$ as $v\uparrow1$. Thus the global minimum of $f$ is attained at a symmetric vector $\boldsymbol{\beta}^*=(b^*,\dots,b^*)$ with $0<nb^*<p_0$.
 
-\emph{Step 2: impossibility of attainment.} Since $(n-1)b^*<p_0$, we have $Q((n-1)b^*)=0$, while $1-b^*>p_0$ (for $n\ge2$) is a continuity point of $Q$. Setting the derivative of $b\mapsto\frac{n}{1-nb}\int_0^{1-b}Q(v)\,dv$ to zero at $b^*$ yields $s\defeq f(\boldsymbol{\beta}^*)=Q(1-b^*)>1$. If the convolution bound were attained, Lemma~\ref{lem:upper} would supply a coupling $(Y_1,\dots,Y_n)$ of $G$ and an event $D$ of probability $nb^*$ such that on $D^c$ we have $\sum_{i=1}^nY_i=s$ almost surely and each $Y_i$ conditionally on $D^c$ has the distribution of $Q(U)$ with $U\sim U(\oointerval{(n-1)b^*}{1-b^*})$. Because $G$ has a positive density on $\cointerval1\infty$ and $\max(1,s-1)<s$, the event $\{Y_1\in\oointerval{\max(1,s-1)}{s}\}\cap D^c$ has positive probability. On this event,
+\emph{Step 2: impossibility of attainment.} Since $(n-1)b^*<p_0$, we have $Q((n-1)b^*)=0$, while $1-b^*>1-p_0/n>p_0$ for $n$ large enough, and $1-b^*$ is a continuity point of $Q$. Setting the derivative of $b\mapsto\frac{n}{1-nb}\int_0^{1-b}Q(v)\,dv$ to zero at $b^*$ yields $s\defeq f(\boldsymbol{\beta}^*)=Q(1-b^*)>1$. If the convolution bound were attained, Lemma~\ref{lem:upper} would supply a coupling $(Y_1,\dots,Y_n)$ of $G$ and an event $D$ of probability $nb^*$ such that on $D^c$ we have $\sum_{i=1}^nY_i=s$ almost surely and each $Y_i$ conditionally on $D^c$ has the distribution of $Q(U)$ with $U\sim U(\oointerval{(n-1)b^*}{1-b^*})$. Because $G$ has a positive density on $\cointerval1\infty$ and $\max(1,s-1)<s$, the event $\{Y_1\in\oointerval{\max(1,s-1)}{s}\}\cap D^c$ has positive probability. On this event,
 \[
 \sum_{j=2}^nY_j=s-Y_1\in\oointerval01,
 \]
@@ -226,7 +271,7 @@ The solid curve displays the convolution bound per risk (the right-hand side of~
 \caption{Worst-case Value-at-Risk per risk as a function of the portfolio size $n$, for a bimodal tail excess distribution with infinite variance.}\label{fig:example}
 \end{figure}
 
-Table~\ref{tab:hetero} considers a heterogeneous portfolio. Half of the risks have the tail excess distribution $G$ of Figure~\ref{fig:example}, and the other half have a mixture of an exponential distribution with mean $1/2$ (weight $0.1$), a gamma distribution with shape parameter $100$ and mean $5$ (weight $0.7$), and a component with survival function $1/(1+(x/4)^{9/5})$ (weight $0.2$). Both distributions have an infinite variance. The two groups receive different values of $\beta_i$ at the minimizer of $f$, so the bound does not reduce to the homogeneous formula. From $n=4$ on, the rearrangement algorithm reaches the bound up to a relative gap of $2.5\cdot10^{-4}$. The gap is proportional to $n$ and comes from the discretization of the distributions with $100\,000$ points.
+Table~\ref{tab:hetero} considers a heterogeneous portfolio. Half of the risks have the tail excess distribution $G$ of Figure~\ref{fig:example}, and the other half have a mixture of an exponential distribution with mean $1/2$ (weight $0.1$), a gamma distribution with shape parameter $100$ and mean $5$ (weight $0.7$), and a component with survival function $1/(1+(x/4)^{9/5})$ (weight $0.2$). Both distributions have an infinite variance. The two groups receive different values of $\beta_i$ at the minimizer of $f$, so the bound does not reduce to the homogeneous formula. From $n=4$ on, the rearrangement algorithm reaches the bound up to a relative gap of $2.5\cdot10^{-4}$. For $n=2$, the gap is $4\,\%$. From $n=10$ on, the gap is proportional to $n$. It comes from the discretization of the distributions with $100\,000$ points.
 
 \begin{table}[ht]
 \centering
@@ -247,7 +292,7 @@ $50$ & $4.4808$ & $4.4797$ & $2.5\cdot10^{-4}$ & $4.5530$ & $0.0118$ & $0.0073$\
 \end{table}
 
 \begin{remark}[Threshold size and the small-$n$ regime]\label{rem:smalln}
-The threshold $N$ arising from the proof of Theorem~\ref{thm:main} is not optimized and is substantially larger than the numerical transition at $n=6$ visible in Figure~\ref{fig:example}. Conversely, the persistent gaps at $n=4$ and $n=5$ confirm that without monotonicity of the tail densities, the convolution bound can be strictly loose for small portfolios. Characterizing the exact minimal threshold $N$---or determining sharp worst-case $\VaR_\alpha$ bounds for small $n$ under multimodal densities---remains an open problem.
+The threshold $N$ that results from the proof of Theorem~\ref{thm:main} is very large. For identical Pareto risks with $a_i=1$ and $\eps=1$, the strongest condition in the proof requires about $3\cdot10^{12}$ risks for the tail index $2$ and $4\cdot10^{21}$ risks for the tail index $\frac32$. Theorem~\ref{thm:main} is therefore a result of existence. The equality from $n=6$ on in Figure~\ref{fig:example} is observed numerically and is not proved. The rearrangement algorithm only gives lower bounds for the worst case, and it can stop at a local optimum. The gaps at $n=4$ and $n=5$ thus suggest, but do not prove, that the convolution bound is not attained there. The threshold~\eqref{eq:N} for bounded risks is much smaller: for $R/H=2$ and $q=\frac12$, it is $296$.
 \end{remark}
 
 \subsection{Overview of the construction}
@@ -581,7 +626,7 @@ Combining Steps~3 and~4 produces $Y_i\sim G_i$ with $\sum_{i=1}^nY_i\ge f^*$ alm
 
 \paragraph{Funding.} This work received no external funding.
 
-\paragraph{Use of AI tools.} An AI assistant (Claude Opus 5.5) assisted with the proofs, the program, and the text. The final validation of the proofs and of the text is the responsibility of the author.
+\paragraph{Use of AI tools.} An AI assistant (Claude Opus 5.5) assisted with the proofs, the programs, and the text. The final validation of the proofs and of the text is the responsibility of the author.
 
 \begin{thebibliography}{99}\small\setlength{\itemsep}{2pt}
 
