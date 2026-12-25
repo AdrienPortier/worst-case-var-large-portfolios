@@ -43,11 +43,17 @@ where $f$ is the explicit function of the convolution bound and the maximum runs
   </picture>
 </p>
 
-the worst Value-at-Risk is the sum of the Expected Shortfalls, the largest value that is possible at all.
+the worst Value-at-Risk is the sum of the Expected Shortfalls, the largest value that is possible at all. That such a linear threshold exists is not new: Shmalo (2026) proved one for identical distributions, and a Lean development treats different distributions, both with a smaller threshold. The manuscript derives the statement from a lemma that the proof of Theorem 1.1 needs.
 
 The lower bound on the density just above the Value-at-Risk cannot be dropped: with a gap there, the manuscript shows that the bound is not attained for large $n$.
 
-![Structure of the proofs (Figure 2 of the manuscript)](assets/proof-structure.png)
+**An example with three risks (Example 1.1).** For three exponential risks with mean $1$, the worst case is explicit. With the conditional probability $0.284$, one excess is larger than $2.36$ and the two others are smaller than $0.21$. Otherwise the three excesses have the constant sum $2.778$. The sum of the three expected excesses, $3$, is not reached.
+
+![The worst dependence of three exponential risks](assets/three-exponential-risks.png)
+
+> Figure 2 of the manuscript. Each row shows the levels of the excess of one risk. The dark part of one row is coupled with the light gray parts of the two other rows, and the white parts are coupled together.
+
+![Structure of the proofs (Figure 3 of the manuscript)](assets/proof-structure.png)
 
 The proof constructs a dependence that attains the bound. On one part of the tail a single risk is very large and the others stay close to their Values-at-Risk. On the rest of the tail the excesses must have a constant sum, although one of them can be of the order $n$. If one excess exceeds $\delta n$, the others compensate the difference. The remaining distributions are concentrated on an interval of length $\delta n$, and a lemma on joint mixability, linear in this length, gives the constant sum.
 
@@ -57,9 +63,9 @@ This figure complements the manuscript. It shows computed values and is not used
 
 ![Worst Value-at-Risk per risk as a function of the number of risks](assets/worst-var-per-risk.png)
 
-> Figure 1 of the manuscript, for identical risks and $a_i=0$. The tail excess is a mixture of an exponential distribution, two sharply peaked gamma distributions with means $3$ and $8$, and a Pareto-type distribution with infinite variance. The curve is the worst Value-at-Risk per risk given by Theorem 1.1, and the dots are the best dependence found by the rearrangement algorithm of Embrechts, Puccetti, and Rüschendorf. For $4$ and $5$ risks the dots stay below the curve, by $0.5\\%$ and $1.2\\%$. From $6$ to $100$ risks the gap is at most $0.06\\%$, and it shrinks with a finer grid. The sum of the Expected Shortfalls (dashed) is a poor approximation for a few risks: it is $9\\%$ too large for $6$ risks and still $2\\%$ too large for $100$.
+> Figure 4 of the manuscript, for identical risks and $a_i=0$. The tail excess is a mixture of an exponential distribution, two sharply peaked gamma distributions with means $3$ and $8$, and a Pareto-type distribution with infinite variance. The curve is the worst Value-at-Risk per risk given by Theorem 1.1, and the dots are the best dependence found by the rearrangement algorithm of Embrechts, Puccetti, and Rüschendorf. The dots are lower bounds for the worst case. Their distance to the curve is at most $0.06\\%$ from $2$ to $100$ risks, and it shrinks with a finer grid. The numerical results are therefore compatible with equality for every number of risks shown, but they do not prove it. For up to $6$ risks and for $10$ risks, whole blocks of risks are rearranged, because the plain algorithm can stop at a local optimum. The sum of the Expected Shortfalls (dashed) is a poor approximation for a few risks: it is $9\\%$ too large for $6$ risks and still $2\\%$ too large for $100$.
 
-**A heterogeneous example (Table 1 of the manuscript).** Half of the risks have the distribution of the figure, and the other half have a different one, with several modes and the tail index $9/5$. The rearrangement algorithm finds a dependence that reaches the bound up to the discretization error.
+**A heterogeneous example (Table 2 of the manuscript).** Half of the risks have the distribution of the figure, and the other half have a different one, with several modes and the tail index $9/5$. The rearrangement algorithm finds a dependence that reaches the bound up to the discretization error.
 
 | *n* | Bound per risk | Best dependence found | Relative gap | Mean Expected Shortfall |
 | ---: | ---: | ---: | ---: | ---: |
@@ -74,7 +80,9 @@ This figure complements the manuscript. It shows computed values and is not used
 | Script | What it does |
 | :--- | :--- |
 | [`check_var.py`](verification/check_var.py) | Checks the densities and the coupling used in the proof for random distributions, and compares the bound with the rearrangement algorithm. |
-| [`make_figure.py`](verification/make_figure.py) | Computes the values of Figure 1 and prints their TikZ code. |
+| [`make_figure.py`](verification/make_figure.py) | Computes the values of Figure 4 and prints their TikZ code. |
+| [`make_figure_density.py`](verification/make_figure_density.py) | Computes the density in the left panel of Figure 4. |
+| [`block_rearrange.py`](verification/block_rearrange.py) | Rearranges blocks of risks and computes the dots of Figure 4 for up to 6 risks and for 10 risks. |
 | [`heterogeneous.py`](verification/heterogeneous.py) | Computes the table of the heterogeneous portfolio. |
 | [`concept_figure.py`](verification/concept_figure.py) | Draws the figure of this page with Matplotlib and LaTeX. |
 
@@ -83,11 +91,13 @@ cd verification
 python -m pip install -r requirements.txt
 python check_var.py
 python make_figure.py
+python make_figure_density.py
+python block_rearrange.py
 python heterogeneous.py
 python concept_figure.py
 ```
 
-The checks run in about fifteen seconds.
+The checks run in about fifteen seconds; the block rearrangement takes a few minutes.
 
 ## Build the manuscript
 
