@@ -21,7 +21,7 @@ Blanchet, Lam, Liu, and Wang (2025) proved an explicit upper bound for the worst
 
 ## Results
 
-**Large portfolios (Theorem 1.1).** Suppose that the density of each risk is bounded below directly above its Value-at-Risk, that the tails have a uniformly small mean far out, and that their densities decay faster than $x^{-2}$ in a uniform way. If the risks have different distributions, their hazard rates must also be bounded far out. Between these two regions the distributions are arbitrary: several modes, gaps, and atoms are allowed. Then there is a number $N$, which depends only on the constants of these conditions, such that for $n\ge N$
+**Large portfolios (Theorem 1.1).** Suppose that the density of each risk is bounded below directly above its Value-at-Risk, that the tails have a uniformly small mean far out, and that their densities decay faster than $x^{-2}$ in a uniform way. Between these two regions the distributions are arbitrary: several modes, gaps, and atoms are allowed. The risks may all have different distributions, without any further condition, and their variances may be infinite. This covers, for instance, every portfolio of Pareto risks whose scale parameters and tail indices stay in compact subsets of $`]0,\infty[`$ and $`]1,\infty[`$. Then there is a number $N$, which depends only on the constants of these conditions, such that for $n\ge N$
 
 <p align="center">
   <picture>
@@ -59,12 +59,23 @@ This figure complements the manuscript. It shows computed values and is not used
 
 > Figure 1 of the manuscript, for identical risks and $a_i=0$. The tail excess is a mixture of an exponential distribution, two sharply peaked gamma distributions with means $3$ and $8$, and a Pareto-type distribution with infinite variance. The curve is the worst Value-at-Risk per risk given by Theorem 1.1, and the dots are the best dependence found by the rearrangement algorithm of Embrechts, Puccetti, and Rüschendorf. For $4$ and $5$ risks the dots stay below the curve, by $0.5\\%$ and $1.2\\%$. From $6$ to $100$ risks the gap is at most $0.06\\%$, and it shrinks with a finer grid. The sum of the Expected Shortfalls (dashed) is a poor approximation for a few risks: it is $9\\%$ too large for $6$ risks and still $2\\%$ too large for $100$.
 
+**A heterogeneous example (Table 1 of the manuscript).** Half of the risks have the distribution of the figure, and the other half have a different one, with several modes and the tail index $9/5$. The rearrangement algorithm finds a dependence that reaches the bound up to the discretization error.
+
+| *n* | Bound per risk | Best dependence found | Relative gap | Mean Expected Shortfall |
+| ---: | ---: | ---: | ---: | ---: |
+| 4 | 4.2076 | 4.2075 | 2.9 · 10<sup>−5</sup> | 4.5530 |
+| 6 | 4.2864 | 4.2862 | 3.3 · 10<sup>−5</sup> | 4.5530 |
+| 10 | 4.3603 | 4.3601 | 5.1 · 10<sup>−5</sup> | 4.5530 |
+| 20 | 4.4277 | 4.4273 | 1.0 · 10<sup>−4</sup> | 4.5530 |
+| 50 | 4.4808 | 4.4797 | 2.5 · 10<sup>−4</sup> | 4.5530 |
+
 ## Reproduce the checks
 
 | Script | What it does |
 | :--- | :--- |
 | [`check_var.py`](verification/check_var.py) | Checks the densities and the coupling used in the proof for random distributions, and compares the bound with the rearrangement algorithm. |
 | [`make_figure.py`](verification/make_figure.py) | Computes the values of Figure 1 and prints their TikZ code. |
+| [`heterogeneous.py`](verification/heterogeneous.py) | Computes the table of the heterogeneous portfolio. |
 | [`concept_figure.py`](verification/concept_figure.py) | Draws the figure of this page with Matplotlib and LaTeX. |
 
 ```sh
@@ -72,6 +83,7 @@ cd verification
 python -m pip install -r requirements.txt
 python check_var.py
 python make_figure.py
+python heterogeneous.py
 python concept_figure.py
 ```
 
