@@ -112,7 +112,7 @@ latexmk -pdf worst-case-var-large-portfolios.tex
 
 ## Use of AI
 
-This paper was written with extensive help from Claude Opus (Anthropic), an AI tool. It assisted with the proofs, the programs and the text. The author directed the work and is responsible for its content. The author has not checked every step of the proofs. The paper has not been peer reviewed, and corrections are welcome as issues in this repository.
+This paper was written with extensive help from Claude Opus (Anthropic), an AI tool. It assisted with the proofs, the programs and the text. The author directed the work and is responsible for its content. The author has checked and understood all parts of the paper. The paper has not been peer reviewed, and corrections are welcome as issues in this repository.
 
 ## Citation
 
