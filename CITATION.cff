@@ -1,0 +1,36 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite the preprint below."
+title: "Sharpness of the Worst-Case Value-at-Risk Bound for Large Portfolios without Monotone Densities"
+type: software
+authors:
+  - family-names: Portier
+    given-names: Adrien
+    affiliation: "UCLouvain, Belgium"
+    orcid: "https://orcid.org/0009-0008-5975-0419"
+date-released: "2027-01-01"
+license: Apache-2.0
+repository-code: "https://github.com/AdrienPortier/worst-case-var-large-portfolios"
+url: "https://github.com/AdrienPortier/worst-case-var-large-portfolios"
+identifiers:
+  - type: url
+    value: "https://github.com/AdrienPortier/worst-case-var-large-portfolios"
+    description: "Repository"
+keywords:
+  - value at risk
+  - expected shortfall
+  - risk aggregation
+  - dependence uncertainty
+  - actuarial science
+  - quantitative finance
+preferred-citation:
+  type: generic
+  title: "Sharpness of the Worst-Case Value-at-Risk Bound for Large Portfolios without Monotone Densities"
+  authors:
+    - family-names: Portier
+      given-names: Adrien
+      affiliation: "UCLouvain, Belgium"
+      orcid: "https://orcid.org/0009-0008-5975-0419"
+  year: 2027
+  month: 1
+  url: "https://github.com/AdrienPortier/worst-case-var-large-portfolios"
+  notes: "Preprint"

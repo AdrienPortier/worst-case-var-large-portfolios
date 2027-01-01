@@ -1,9 +1,11 @@
 # Sharpness of the Worst-Case Value-at-Risk Bound for Large Portfolios without Monotone Densities
 
-**Adrien Portier**
+**Adrien Portier** · Master's student in Actuarial Science, UCLouvain, Belgium
 
 [![Paper PDF](https://img.shields.io/badge/Paper-PDF-b31b1b.svg)](paper/worst-case-var-large-portfolios.pdf)
-[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
+[![ORCID](https://img.shields.io/badge/ORCID-0009--0008--5975--0419-A6CE39.svg)](https://orcid.org/0009-0008-5975-0419)
+[![Code license: Apache-2.0](https://img.shields.io/badge/Code-Apache--2.0-blue.svg)](LICENSE)
+[![Paper license: CC BY 4.0](https://img.shields.io/badge/Paper_license-CC_BY_4.0-lightgrey.svg)](https://creativecommons.org/licenses/by/4.0/)
 
 The distributions of the single risks of a portfolio can often be estimated, but their dependence much less. The largest Value-at-Risk of the sum over all dependence structures is then a standard measure of model uncertainty. Blanchet, Lam, Liu, and Wang (2025) gave an explicit upper bound for it, the convolution bound, and proved that it is attained when the densities in the tails are decreasing. Tails of real portfolios need not be decreasing: a catastrophe risk with a typical claim size has a peak. The [manuscript](paper/worst-case-var-large-portfolios.pdf) shows that for large portfolios the bound is attained without any condition on the shape of the densities. This repository contains the [LaTeX source](paper/worst-case-var-large-portfolios.tex) and the scripts that check the construction and compute the figure.
 
@@ -77,7 +79,7 @@ This figure complements the manuscript. It shows computed values and is not used
 | 20 | 4.4277 | 4.4273 | 1.0 · 10<sup>−4</sup> | 4.5530 |
 | 50 | 4.4808 | 4.4797 | 2.5 · 10<sup>−4</sup> | 4.5530 |
 
-## Reproduce the checks
+## Reproduce the results
 
 | Script | What it does |
 | :--- | :--- |
@@ -101,20 +103,29 @@ python concept_figure.py
 
 The checks run in about fifteen seconds; the block rearrangement takes a few minutes.
 
-## Build the manuscript
+## Build the paper
 
 ```sh
 cd paper
 latexmk -pdf worst-case-var-large-portfolios.tex
 ```
 
+## Use of AI
+
+This paper was written with extensive help from Claude Opus (Anthropic), an AI tool. It assisted with the proofs, the programs and the text. The author directed the work and is responsible for its content. The author has not checked every step of the proofs. The paper has not been peer reviewed, and corrections are welcome as issues in this repository.
+
 ## Citation
 
 ```bibtex
-@misc{portier2026worstvar,
-  title  = {Sharpness of the Worst-Case Value-at-Risk Bound for Large Portfolios without Monotone Densities},
+@misc{portier2027worstvar,
+  title  = {Sharpness of the Worst-Case {V}alue-at-{R}isk Bound for Large Portfolios without Monotone Densities},
   author = {Portier, Adrien},
-  year   = {2026},
-  note   = {Preprint}
+  year   = {2027},
+  note   = {Preprint},
+  url    = {https://github.com/AdrienPortier/worst-case-var-large-portfolios}
 }
 ```
+
+## License
+
+The paper is available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and the code under the [Apache License 2.0](LICENSE).
