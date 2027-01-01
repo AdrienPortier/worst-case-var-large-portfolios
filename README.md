@@ -3,6 +3,7 @@
 **Adrien Portier** · Master's student in Actuarial Science, UCLouvain, Belgium
 
 [![Paper PDF](https://img.shields.io/badge/Paper-PDF-b31b1b.svg)](paper/worst-case-var-large-portfolios.pdf)
+[![Hexagon](https://img.shields.io/badge/Hexagon-2701.00750v1-0d7a72.svg)](https://hexagonmath.org/2701.00750v1)
 [![Zenodo](https://zenodo.org/badge/DOI/10.5281/zenodo.25870576.svg)](https://doi.org/10.5281/zenodo.25870576)
 [![ORCID](https://img.shields.io/badge/ORCID-0009--0008--5975--0419-A6CE39.svg)](https://orcid.org/0009-0008-5975-0419)
 [![Code license: Apache-2.0](https://img.shields.io/badge/Code-Apache--2.0-blue.svg)](LICENSE)
@@ -122,9 +123,9 @@ This paper was written with extensive help from Claude Opus (Anthropic), an AI t
   title  = {Sharpness of the Worst-Case {V}alue-at-{R}isk Bound for Large Portfolios without Monotone Densities},
   author = {Portier, Adrien},
   year   = {2027},
-  note   = {Preprint, Zenodo},
+  note   = {Preprint, Hexagon 2701.00750v1},
   doi    = {10.5281/zenodo.25870576},
-  url    = {https://doi.org/10.5281/zenodo.25870576}
+  url    = {https://hexagonmath.org/2701.00750v1}
 }
 ```
 

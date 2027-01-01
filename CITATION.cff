@@ -10,12 +10,15 @@ authors:
 date-released: "2027-01-01"
 license: Apache-2.0
 repository-code: "https://github.com/AdrienPortier/worst-case-var-large-portfolios"
-url: "https://doi.org/10.5281/zenodo.25870576"
+url: "https://hexagonmath.org/2701.00750v1"
 doi: "10.5281/zenodo.25870576"
 identifiers:
   - type: doi
     value: "10.5281/zenodo.25870576"
     description: "Zenodo record"
+  - type: url
+    value: "https://hexagonmath.org/2701.00750v1"
+    description: "Hexagon preprint 2701.00750v1"
 keywords:
   - value at risk
   - expected shortfall
@@ -34,5 +37,5 @@ preferred-citation:
   year: 2027
   month: 1
   doi: "10.5281/zenodo.25870576"
-  url: "https://doi.org/10.5281/zenodo.25870576"
-  notes: "Preprint, Zenodo"
+  url: "https://hexagonmath.org/2701.00750v1"
+  notes: "Preprint, Hexagon 2701.00750v1"
