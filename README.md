@@ -13,7 +13,7 @@ An insurer or a bank holds $n$ risks $X_1,\dots,X_n$, for instance the yearly lo
 
 Panels (a) and (b) below show this for two risks, each uniformly distributed on $[0,1]$, at $\alpha=0.9$. If the two risks move together, the total is $2X_1$ and its Value-at-Risk is $1.8$. A different dependence pairs the bad scenarios of one risk with moderately bad scenarios of the other, so that in the worst $10\\%$ of scenarios the total is always $1.9$. The Value-at-Risk of the total is then $1.9$, the largest value possible. The general recipe follows the same idea: make the sum of the risks as constant as possible in the tail.
 
-Blanchet, Lam, Liu, and Wang (2025) proved an explicit upper bound for the worst Value-at-Risk, valid for any individual distributions. It is the sum of the individual Values-at-Risk plus the minimum of an explicit function $f$ of the tail quantile functions (definition (1.1) of the manuscript). Whether the bound is attained was known only when the tail densities are decreasing. Panel (c) shows the shapes covered here.
+Blanchet, Lam, Liu, and Wang (2025) proved an explicit upper bound for the worst Value-at-Risk, valid for any individual distributions. It is the sum of the individual Values-at-Risk plus the minimum of an explicit function $f$ of the tail quantile functions (definition (1.1) of the manuscript). It was known to be attained for monotone tail densities, for two risks, and in some structured cases. Panel (c) shows the shapes covered here.
 
 ![Worst-case dependence for two uniform risks, and the shapes of tail densities covered by the theorem](assets/worst-case-dependence.png)
 
@@ -21,7 +21,7 @@ Blanchet, Lam, Liu, and Wang (2025) proved an explicit upper bound for the worst
 
 ## Results
 
-**Large portfolios (Theorem 1.1).** Suppose that the density of each risk is bounded below directly above its Value-at-Risk, that the tails have a uniformly small mean far out, and that their densities decay faster than $x^{-2}$ in a uniform way. Between these two regions the distributions are arbitrary: several modes, gaps, and atoms are allowed. The risks may all have different distributions, without any further condition, and their variances may be infinite. This covers, for instance, every portfolio of Pareto risks whose scale parameters and tail indices stay in compact subsets of $`]0,\infty[`$ and $`]1,\infty[`$. Then there is a number $N$, which depends only on the constants of these conditions, such that for $n\ge N$
+**Large portfolios (Theorem 1.1).** Suppose that the density of each risk is bounded below directly above its Value-at-Risk, that the tails have a uniformly small mean far out, and that their densities decay faster than $x^{-2}$ in a uniform way. Between these two regions the distributions are arbitrary: several modes, gaps, and atoms are allowed. The risks may all have different distributions, without any further condition, and their variances may be infinite. This covers, for instance, every portfolio of Pareto risks whose scale parameters and tail indices stay in compact subsets of $`]0,+\infty[`$ and $`]1,+\infty[`$. Then there is a number $N$, which depends only on the constants of these conditions, such that for $n\ge N$
 
 <p align="center">
   <picture>
@@ -43,7 +43,9 @@ where $f$ is the explicit function of the convolution bound and the maximum runs
   </picture>
 </p>
 
-the worst Value-at-Risk is the sum of the Expected Shortfalls, the largest value that is possible at all. That such a linear threshold exists is not new: Shmalo (2026) proved one for identical distributions, and a Lean development treats different distributions, both with a smaller threshold. The manuscript derives the statement from a lemma that the proof of Theorem 1.1 needs.
+the worst Value-at-Risk is the sum of the Expected Shortfalls, the largest value that is possible at all. That such a linear threshold exists is not new: Shmalo (2026) proved one for identical distributions, and Kulhia (2026) one for different distributions, both with a smaller threshold. The manuscript derives the statement from a lemma that the proof of Theorem 1.1 needs.
+
+The number $N$ of Theorem 1.1 is far larger than real portfolios: for identical Pareto risks with tail index $2$, the proof needs about $3\cdot10^{12}$ risks. The theorem is therefore a result of existence. In the numerical examples below, equality already holds for every $n$ tested, up to the discretization error.
 
 The lower bound on the density just above the Value-at-Risk cannot be dropped: with a gap there, the manuscript shows that the bound is not attained for large $n$.
 
@@ -51,7 +53,7 @@ The lower bound on the density just above the Value-at-Risk cannot be dropped: w
 
 ![The worst dependence of three exponential risks](assets/three-exponential-risks.png)
 
-> Figure 2 of the manuscript. Each row shows the levels of the excess of one risk. The dark part of one row is coupled with the light gray parts of the two other rows, and the white parts are coupled together.
+> Figure 2 of the manuscript. Each row shows the levels of the excess of one risk. The orange part of one row is coupled with the light gray parts of the two other rows, and the white parts are coupled together.
 
 ![Structure of the proofs (Figure 3 of the manuscript)](assets/proof-structure.png)
 
